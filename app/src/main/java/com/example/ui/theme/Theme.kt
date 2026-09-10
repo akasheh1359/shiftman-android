@@ -38,21 +38,22 @@ fun MyShiftTheme(
     val colorScheme = if (darkTheme) {
         darkColorScheme(
             primary = primaryColor,
-            onPrimary = BgDark,
+            onPrimary = Color(0xFF063326),
             primaryContainer = primaryContainerColor,
             onPrimaryContainer = TextDark,
             secondary = SecondarySageGreen,
             onSecondary = BgDark,
-            secondaryContainer = Color(0xFF202B27),
+            secondaryContainer = Color(0xFF25332E),
             onSecondaryContainer = TextDark,
             background = BgDark,
             onBackground = TextDark,
             surface = SurfaceDark,
             onSurface = TextDark,
             surfaceVariant = SurfaceVariantDark,
-            onSurfaceVariant = TextDark,
+            onSurfaceVariant = Color(0xFF94A3B8),
             outline = CardBorderDark,
-            error = Color(0xFFE88A83),
+            outlineVariant = Color(0xFF2A3A34),
+            error = Color(0xFFF87171),
             onError = Color.White
         )
     } else {
@@ -72,6 +73,7 @@ fun MyShiftTheme(
             surfaceVariant = SurfaceVariantLight,
             onSurfaceVariant = Color(0xFF6E7773),
             outline = CardBorderLight,
+            outlineVariant = Color(0xFFE2E8F0),
             error = ShiftHolidayColor,
             onError = Color.White
         )
