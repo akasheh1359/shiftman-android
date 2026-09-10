@@ -7,6 +7,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+
+@Composable
+fun isAppInDarkTheme(): Boolean {
+    return MaterialTheme.colorScheme.surface.luminance() < 0.5f
+}
 
 @Composable
 fun MyShiftTheme(
