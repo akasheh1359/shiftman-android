@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
-import com.example.core.calendar.toPersianDigits
 import com.example.core.security.BiometricAuthHelper
 import com.example.core.security.BiometricAvailability
 import com.example.core.security.SecurityPreferences
@@ -179,14 +178,8 @@ fun AppLockScreen(
                         .size(68.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isDark) Color.White.copy(alpha = 0.05f)
+                            if (isDark) Color.White.copy(alpha = 0.06f)
                             else primaryAccent.copy(alpha = 0.08f)
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = if (isDark) Color.White.copy(alpha = 0.12f)
-                            else primaryAccent.copy(alpha = 0.20f),
-                            shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -463,15 +456,9 @@ private fun KeypadDigitButton(
     }
 
     val buttonBg = if (isDark) {
-        if (isPressed) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.06f)
+        if (isPressed) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.08f)
     } else {
-        if (isPressed) Color.White else Color.White.copy(alpha = 0.85f)
-    }
-
-    val buttonBorderColor = if (isDark) {
-        Color.White.copy(alpha = if (isPressed) 0.22f else 0.08f)
-    } else {
-        Color.Black.copy(alpha = if (isPressed) 0.12f else 0.05f)
+        if (isPressed) Color.Black.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.04f)
     }
 
     Surface(
@@ -486,8 +473,7 @@ private fun KeypadDigitButton(
             ),
         shape = CircleShape,
         color = buttonBg,
-        shadowElevation = if (isDark) 0.dp else 1.dp,
-        border = BorderStroke(1.dp, buttonBorderColor)
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -495,19 +481,19 @@ private fun KeypadDigitButton(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = digit.toPersianDigits(),
-                fontSize = 26.sp,
-                fontWeight = FontWeight.SemiBold,
+                text = digit,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Medium,
                 color = textPrimary,
-                lineHeight = 26.sp
+                lineHeight = 28.sp
             )
             if (subLabel.isNotBlank()) {
                 Text(
                     text = subLabel,
                     fontSize = 8.5.sp,
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.1.sp,
-                    color = textSecondary.copy(alpha = 0.75f)
+                    letterSpacing = 1.2.sp,
+                    color = textSecondary.copy(alpha = 0.7f)
                 )
             }
         }
@@ -535,15 +521,9 @@ private fun KeypadActionButton(
     )
 
     val buttonBg = if (isDark) {
-        if (isPressed && enabled) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.04f)
+        if (isPressed && enabled) Color.White.copy(alpha = 0.14f) else if (enabled) Color.White.copy(alpha = 0.06f) else Color.Transparent
     } else {
-        if (isPressed && enabled) Color.White else Color.White.copy(alpha = 0.70f)
-    }
-
-    val buttonBorderColor = if (isDark) {
-        Color.White.copy(alpha = if (enabled) 0.08f else 0.03f)
-    } else {
-        Color.Black.copy(alpha = if (enabled) 0.05f else 0.02f)
+        if (isPressed && enabled) Color.Black.copy(alpha = 0.08f) else if (enabled) Color.Black.copy(alpha = 0.03f) else Color.Transparent
     }
 
     Surface(
@@ -559,8 +539,7 @@ private fun KeypadActionButton(
             ),
         shape = CircleShape,
         color = buttonBg,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, buttonBorderColor)
+        shadowElevation = 0.dp
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
