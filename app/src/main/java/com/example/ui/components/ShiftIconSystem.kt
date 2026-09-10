@@ -306,11 +306,32 @@ fun EventChip(
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 10.sp
 ) {
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val containerColor = if (isDark) when (type) {
+        EventChipType.OVERTIME -> Color(0xFF143825)
+        EventChipType.LEAVE -> Color(0xFF3B2314)
+        EventChipType.REST -> Color(0xFF0C2E42)
+        EventChipType.SWAP -> Color(0xFF2C1A42)
+        EventChipType.NOTE -> Color(0xFF382E12)
+        EventChipType.HOLIDAY -> Color(0xFF401818)
+        EventChipType.TASKS -> Color(0xFF1E2548)
+    } else type.containerColor
+
+    val contentColor = if (isDark) when (type) {
+        EventChipType.OVERTIME -> Color(0xFF86EFAC)
+        EventChipType.LEAVE -> Color(0xFFFDBA74)
+        EventChipType.REST -> Color(0xFF7DD3FC)
+        EventChipType.SWAP -> Color(0xFFD8B4FE)
+        EventChipType.NOTE -> Color(0xFFFDE047)
+        EventChipType.HOLIDAY -> Color(0xFFFCA5A5)
+        EventChipType.TASKS -> Color(0xFFA5B4FC)
+    } else type.contentColor
+
     val displayText = if (label.isNotBlank()) label else if (text.isNotBlank()) text else type.title
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            color = type.containerColor,
+            color = containerColor,
             shape = RoundedCornerShape(6.dp),
             modifier = modifier
         ) {
@@ -321,7 +342,7 @@ fun EventChip(
                 Icon(
                     imageVector = type.icon,
                     contentDescription = null,
-                    tint = type.contentColor,
+                    tint = contentColor,
                     modifier = Modifier.size(12.dp)
                 )
                 Spacer(modifier = Modifier.width(3.dp))
@@ -329,7 +350,7 @@ fun EventChip(
                     text = displayText,
                     fontSize = fontSize,
                     fontWeight = FontWeight.Bold,
-                    color = type.contentColor,
+                    color = contentColor,
                     maxLines = 1,
                     softWrap = false
                 )
@@ -337,7 +358,7 @@ fun EventChip(
         }
     } else {
         Surface(
-            color = type.containerColor,
+            color = containerColor,
             shape = RoundedCornerShape(6.dp),
             modifier = modifier
         ) {
@@ -348,7 +369,7 @@ fun EventChip(
                 Icon(
                     imageVector = type.icon,
                     contentDescription = null,
-                    tint = type.contentColor,
+                    tint = contentColor,
                     modifier = Modifier.size(12.dp)
                 )
                 Spacer(modifier = Modifier.width(3.dp))
@@ -356,7 +377,7 @@ fun EventChip(
                     text = displayText,
                     fontSize = fontSize,
                     fontWeight = FontWeight.Bold,
-                    color = type.contentColor,
+                    color = contentColor,
                     maxLines = 1,
                     softWrap = false
                 )
