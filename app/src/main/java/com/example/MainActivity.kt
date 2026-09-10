@@ -357,6 +357,12 @@ fun ShiftManApp(viewModel: MainViewModel) {
                             onNavigateToTasks = {
                                 navController.navigate("tasks")
                             },
+                            onNavigateToAccountSecurity = {
+                                navController.navigate("account_security")
+                            },
+                            onNavigateToLearningHub = {
+                                navController.navigate("learning_center")
+                            },
                             onPerformBackup = { ctx -> viewModel.saveBackupToDownloads(ctx) },
                             onPerformRestoreJson = { json -> viewModel.restoreFromJson(json) },
                             onPerformAutoRestore = { ctx -> viewModel.autoRestoreFromLatest(ctx) },
@@ -370,6 +376,23 @@ fun ShiftManApp(viewModel: MainViewModel) {
                             onSaveTask = { viewModel.saveTask(it) },
                             onDeleteTask = { viewModel.deleteTask(it) },
                             onToggleTaskCompleted = { id, completed -> viewModel.setTaskCompleted(id, completed) },
+                            onBack = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+
+                    composable("account_security") {
+                        AccountSecurityScreen(
+                            activePattern = activePattern,
+                            onBack = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+
+                    composable("learning_center") {
+                        LearningHubScreen(
                             onBack = {
                                 navController.popBackStack()
                             }
