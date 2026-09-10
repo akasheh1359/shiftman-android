@@ -379,13 +379,12 @@ fun AppLockScreen(
                                         )
                                     }
 
-                                    else -> {
+                                     else -> {
                                         KeypadDigitButton(
                                             digit = key,
                                             isDark = isDark,
                                             primaryAccent = primaryAccent,
                                             textPrimary = textPrimary,
-                                            textSecondary = textSecondary,
                                             onClick = {
                                                 if (enteredPin.length < 4 && !isChecking && !isError) {
                                                     val newPin = enteredPin + key
@@ -422,7 +421,7 @@ fun AppLockScreen(
 }
 
 /**
- * Modern Flagship Lock Screen Number Button with Smooth Micro-Interaction
+ * Modern Flagship Lock Screen Number Button with Smooth Micro-Interaction & Clean English Digits
  */
 @Composable
 private fun KeypadDigitButton(
@@ -430,30 +429,16 @@ private fun KeypadDigitButton(
     isDark: Boolean,
     primaryAccent: Color,
     textPrimary: Color,
-    textSecondary: Color,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
+        targetValue = if (isPressed) 0.93f else 1f,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 600f),
         label = "btnScale"
     )
-
-    val subLabel = when (digit) {
-        "2" -> "ABC"
-        "3" -> "DEF"
-        "4" -> "GHI"
-        "5" -> "JKL"
-        "6" -> "MNO"
-        "7" -> "PQRS"
-        "8" -> "TUV"
-        "9" -> "WXYZ"
-        "0" -> "+"
-        else -> ""
-    }
 
     val buttonBg = if (isDark) {
         if (isPressed) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.08f)
@@ -461,42 +446,27 @@ private fun KeypadDigitButton(
         if (isPressed) Color.Black.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.04f)
     }
 
-    Surface(
+    Box(
         modifier = Modifier
             .size(72.dp)
             .scale(scale)
             .clip(CircleShape)
+            .background(buttonBg)
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true, color = primaryAccent),
                 onClick = onClick
             ),
-        shape = CircleShape,
-        color = buttonBg,
-        shadowElevation = 0.dp
+        contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = digit,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Medium,
-                color = textPrimary,
-                lineHeight = 28.sp
-            )
-            if (subLabel.isNotBlank()) {
-                Text(
-                    text = subLabel,
-                    fontSize = 8.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.2.sp,
-                    color = textSecondary.copy(alpha = 0.7f)
-                )
-            }
-        }
+        Text(
+            text = digit,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
+            color = textPrimary,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
