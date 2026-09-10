@@ -725,8 +725,10 @@ private fun ReportHeaderSection(
         else -> "شیفت کاری"
     }
 
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
     Surface(
-        color = MaterialTheme.colorScheme.primary,
+        color = if (isDark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primary,
+        border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -742,14 +744,14 @@ private fun ReportHeaderSection(
                 modifier = Modifier.weight(1f, fill = false)
             ) {
                 Surface(
-                    color = Color.White.copy(alpha = 0.2f),
+                    color = if (isDark) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.2f),
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
+                    border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.3f))
                 ) {
                     Icon(
                         imageVector = Icons.Default.Analytics,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (isDark) MaterialTheme.colorScheme.primary else Color.White,
                         modifier = Modifier
                             .padding(9.dp)
                             .size(24.dp)
@@ -761,14 +763,14 @@ private fun ReportHeaderSection(
                         text = "گزارش‌ها و تحلیل شیفت",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                         maxLines = 1
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "تحلیل و بررسی جامع وضعیت نوبت کاری و کاردکس",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.85f),
                         fontSize = 11.sp,
                         maxLines = 1
                     )
@@ -779,9 +781,9 @@ private fun ReportHeaderSection(
 
             // Shift Badge
             Surface(
-                color = Color.White.copy(alpha = 0.22f),
+                color = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color.White.copy(alpha = 0.22f),
                 shape = CircleShape,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f))
+                border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.4f))
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -791,14 +793,14 @@ private fun ReportHeaderSection(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(if (isDark) MaterialTheme.colorScheme.primary else Color.White)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = shiftBadgeText,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                         maxLines = 1,
                         softWrap = false
                     )
