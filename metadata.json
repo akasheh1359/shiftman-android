@@ -1,0 +1,6 @@
+{
+  "name": "شیفت من",
+  "description": "تقویم هوشمند نوبتکاری و مدیریت شیفتهای چرخشی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
