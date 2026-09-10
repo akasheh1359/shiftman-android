@@ -932,11 +932,15 @@ private fun MetricItemBox(
     bgColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val effectiveBg = if (isDark) color.copy(alpha = 0.18f) else bgColor
+    val effectiveBorder = if (isDark) color.copy(alpha = 0.35f) else color.copy(alpha = 0.2f)
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = bgColor,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.2f))
+        color = effectiveBg,
+        border = BorderStroke(1.dp, effectiveBorder)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
