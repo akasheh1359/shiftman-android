@@ -20,6 +20,44 @@ import kotlinx.coroutines.flow.firstOrNull
 
 object NotificationHelper {
 
+    fun buildQuickNotification(context: Context): Notification {
+        NotificationChannelManager.createNotificationChannels(context)
+        val prefs = NotificationPreferences.getInstance(context)
+
+        val today = JalaliDate.today()
+        val dayName = today.dayOfWeekName
+        val dayNum = today.day.toString().toPersianDigits()
+        val monthName = today.monthName
+
+        val collapsedTitle = if (prefs.showDateInNotification.value) {
+            "📅 $dayName $dayNum $monthName"
+        } else {
+            "شیفت من"
+        }
+
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(collapsedTitle)
+            .setContentText("برنامه شیفت کاری")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(false)
+            .setContentIntent(pendingIntent)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+    }
+
     suspend fun buildPersistentNotification(context: Context): Notification {
         NotificationChannelManager.createNotificationChannels(context)
         val prefs = NotificationPreferences.getInstance(context)

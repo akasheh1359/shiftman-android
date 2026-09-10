@@ -58,6 +58,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -901,85 +902,129 @@ fun SalaryCalculatorCardView(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Rounded Action Buttons Bar (including PDF Export)
-            Row(
+            // Action Buttons (Row 1: Primary Actions: PDF Export & Save; Row 2: Secondary Actions: Share & Formulas)
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
-                    onClick = { showDetailsDialog = true },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
+                // Row 1: Primary Actions
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text("فرمول‌ها", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-
-                Button(
-                    onClick = {
-                        salaryPrefs.saveMonthlyRecord(selectedYear, selectedMonth, currentResult)
-                        salaryPrefs.saveSalarySettings(currentInput)
-                        savedRecords = salaryPrefs.getSavedMonthlyRecords()
-                        Toast.makeText(context, "فیش حقوقی ${JalaliDate(selectedYear, selectedMonth, 1).monthName} با موفقیت ذخیره شد", Toast.LENGTH_SHORT).show()
-                    },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                ) {
-                    Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text("ذخیره", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        shareSalarySummary(context, selectedYear, selectedMonth, currentResult)
-                    },
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                ) {
-                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text("اشتراک", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-
-                Button(
-                    onClick = {
-                        coroutineScope.launch {
-                            try {
-                                SalaryPdfExportHelper.generateAndShareSalaryPdf(
-                                    context = context,
-                                    year = selectedYear,
-                                    month = selectedMonth,
-                                    input = currentInput,
-                                    result = currentResult
-                                )
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "خطا در ایجاد PDF: ${e.message}", Toast.LENGTH_SHORT).show()
+                    // PDF Export Button
+                    Button(
+                        onClick = {
+                            coroutineScope.launch {
+                                try {
+                                    SalaryPdfExportHelper.generateAndShareSalaryPdf(
+                                        context = context,
+                                        year = selectedYear,
+                                        month = selectedMonth,
+                                        input = currentInput,
+                                        result = currentResult
+                                    )
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "خطا در ایجاد PDF: ${e.message}", Toast.LENGTH_SHORT).show()
+                                }
                             }
-                        }
-                    },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
+                        },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                    ) {
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "خروجی PDF",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    // Save Button
+                    Button(
+                        onClick = {
+                            salaryPrefs.saveMonthlyRecord(selectedYear, selectedMonth, currentResult)
+                            salaryPrefs.saveSalarySettings(currentInput)
+                            savedRecords = salaryPrefs.getSavedMonthlyRecords()
+                            Toast.makeText(context, "فیش حقوقی ${JalaliDate(selectedYear, selectedMonth, 1).monthName} با موفقیت ذخیره شد", Toast.LENGTH_SHORT).show()
+                        },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                    ) {
+                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "ذخیره فیش",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                // Row 2: Secondary Actions
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text("خروجی PDF", fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                    // Share Button
+                    OutlinedButton(
+                        onClick = {
+                            shareSalarySummary(context, selectedYear, selectedMonth, currentResult)
+                        },
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(42.dp)
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "اشتراک‌گذاری",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    // Formulas Button
+                    Button(
+                        onClick = { showDetailsDialog = true },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(42.dp)
+                    ) {
+                        Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "فرمول‌ها و راهنما",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 

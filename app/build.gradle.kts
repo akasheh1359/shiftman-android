@@ -24,17 +24,25 @@ android {
   }
 
   signingConfigs {
-    val releaseKeystorePath = System.getenv("KEYSTORE_PATH")
-    val releaseKeystoreFile = if (!releaseKeystorePath.isNullOrBlank()) file(releaseKeystorePath) else file("${rootDir}/my-upload-key.jks")
-    val hasCustomKeystore = releaseKeystoreFile.exists() && !System.getenv("STORE_PASSWORD").isNullOrBlank()
+    create("release") {
+      val keystorePath = System.getenv("KEYSTORE_PATH")
+      val storePasswordVal = System.getenv("STORE_PASSWORD")
+      val keyAliasVal = System.getenv("KEY_ALIAS")
+      val keyPasswordVal = System.getenv("KEY_PASSWORD")
 
-    if (hasCustomKeystore) {
-      create("release") {
-        storeFile = releaseKeystoreFile
-        storePassword = System.getenv("STORE_PASSWORD")
-        keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
-        keyPassword = System.getenv("KEY_PASSWORD") ?: System.getenv("STORE_PASSWORD")
+      if (!keystorePath.isNullOrBlank() &&
+          !storePasswordVal.isNullOrBlank() &&
+          !keyAliasVal.isNullOrBlank() &&
+          !keyPasswordVal.isNullOrBlank() &&
+          file(keystorePath).exists()
+      ) {
+        storeFile = file(keystorePath)
+        storePassword = storePasswordVal
+        keyAlias = keyAliasVal
+        keyPassword = keyPasswordVal
       }
+      // NO FALLBACK TO DEBUG SIGNING OR LOCAL KEYSTORE.
+      // Release builds strictly require official release keystore credentials.
     }
   }
 
@@ -43,10 +51,22 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+      signingConfig = signingConfigs.getByName("release")
+
+      buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "true")
+      buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "false")
+      buildConfigField("String", "BAZAAR_PACKAGE_NAME", "\"com.farsitel.bazaar\"")
+      buildConfigField("String", "BAZAAR_SKU_FULL_VERSION", "\"shiftman_full_version\"")
+      buildConfigField("String", "CAFE_BAZAAR_PRICE_TOMAN", "\"199000\"")
     }
     debug {
       signingConfig = signingConfigs.getByName("debug")
+
+      buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "false")
+      buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "true")
+      buildConfigField("String", "BAZAAR_PACKAGE_NAME", "\"com.farsitel.bazaar\"")
+      buildConfigField("String", "BAZAAR_SKU_FULL_VERSION", "\"shiftman_full_version\"")
+      buildConfigField("String", "CAFE_BAZAAR_PRICE_TOMAN", "\"0\"")
     }
   }
   compileOptions {
@@ -143,4 +163,37 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
+}
+
+gradle.taskGraph.whenReady {
+  val isReleaseBuildRequested = allTasks.any { task ->
+    task.name.equals("assembleRelease", ignoreCase = true) ||
+    task.name.equals("bundleRelease", ignoreCase = true) ||
+    task.name.equals("packageRelease", ignoreCase = true) ||
+    task.name.equals("packageReleaseBundle", ignoreCase = true)
+  }
+  if (isReleaseBuildRequested) {
+    val keystorePath = System.getenv("KEYSTORE_PATH")
+    val storePasswordVal = System.getenv("STORE_PASSWORD")
+    val keyAliasVal = System.getenv("KEY_ALIAS")
+    val keyPasswordVal = System.getenv("KEY_PASSWORD")
+
+    if (keystorePath.isNullOrBlank() ||
+        storePasswordVal.isNullOrBlank() ||
+        keyAliasVal.isNullOrBlank() ||
+        keyPasswordVal.isNullOrBlank() ||
+        !file(keystorePath).exists()
+    ) {
+      throw GradleException(
+        "RELEASE BUILD FAILED: Official Release Keystore configuration is missing or invalid.\n" +
+        "Release builds MUST be signed with the official Shift Man Release Keystore.\n" +
+        "Required Environment Variables:\n" +
+        "- KEYSTORE_PATH (valid file exists: ${!keystorePath.isNullOrBlank() && file(keystorePath).exists()})\n" +
+        "- STORE_PASSWORD (set: ${!storePasswordVal.isNullOrBlank()})\n" +
+        "- KEY_ALIAS (set: ${!keyAliasVal.isNullOrBlank()})\n" +
+        "- KEY_PASSWORD (set: ${!keyPasswordVal.isNullOrBlank()})\n" +
+        "Fallback to debug signing or default keystore is strictly prohibited."
+      )
+    }
+  }
 }

@@ -105,7 +105,10 @@ fun ModernBottomNavigationBar(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val effectiveRoute = if (items.any { it.route == currentRoute }) currentRoute else "dashboard"
+    val effectiveRoute = when (currentRoute) {
+        "account_security", "learning_center" -> "settings"
+        else -> if (items.any { it.route == currentRoute }) currentRoute else "dashboard"
+    }
     var itemPositions by remember { mutableStateOf(mapOf<String, Float>()) }
     val animatedCutoutX = remember { Animatable(0f) }
     
@@ -355,7 +358,10 @@ fun ModernNavigationRail(
     ) {
         val activeColor = MaterialTheme.colorScheme.primary
         val inactiveColor = Color(0xFF89918D)
-        val effectiveRoute = if (items.any { it.route == currentRoute }) currentRoute else "dashboard"
+        val effectiveRoute = when (currentRoute) {
+            "account_security", "learning_center" -> "settings"
+            else -> if (items.any { it.route == currentRoute }) currentRoute else "dashboard"
+        }
         Column(
             modifier = Modifier.fillMaxHeight(),
             verticalArrangement = Arrangement.Center,
