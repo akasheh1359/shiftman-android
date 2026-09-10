@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.isAppInDarkTheme
+
 import android.Manifest
 import android.app.Activity
 import android.content.ClipData
@@ -227,8 +229,10 @@ fun SettingsScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         // Full-width Header covering status bar (Matching ShiftsScreen style)
+        val isDark = isAppInDarkTheme()
         Surface(
-            color = MaterialTheme.colorScheme.primary,
+            color = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary,
+            border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -239,16 +243,16 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = Color.White.copy(alpha = 0.2f),
+                    color = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color.White.copy(alpha = 0.2f),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+                    border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.3f)),
                     modifier = Modifier.size(42.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Notifications,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (isDark) MaterialTheme.colorScheme.primary else Color.White,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -259,13 +263,13 @@ fun SettingsScreen(
                         text = "تنظیمات و شخصی‌سازی",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "تنظیمات یادآوری شیفت، تم، نوع شیفت کاری و پشتیبان‌گیری",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f)
+                        color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.85f)
                     )
                 }
             }

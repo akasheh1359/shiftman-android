@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.isAppInDarkTheme
+
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -725,8 +727,10 @@ private fun ReportHeaderSection(
         else -> "شیفت کاری"
     }
 
+    val isDark = isAppInDarkTheme()
     Surface(
-        color = MaterialTheme.colorScheme.primary,
+        color = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary,
+        border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -742,14 +746,14 @@ private fun ReportHeaderSection(
                 modifier = Modifier.weight(1f, fill = false)
             ) {
                 Surface(
-                    color = Color.White.copy(alpha = 0.2f),
+                    color = if (isDark) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.2f),
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
+                    border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.3f))
                 ) {
                     Icon(
                         imageVector = Icons.Default.Analytics,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (isDark) MaterialTheme.colorScheme.primary else Color.White,
                         modifier = Modifier
                             .padding(9.dp)
                             .size(24.dp)
@@ -761,14 +765,14 @@ private fun ReportHeaderSection(
                         text = "گزارش‌ها و تحلیل شیفت",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                         maxLines = 1
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "تحلیل و بررسی جامع وضعیت نوبت کاری و کاردکس",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.85f),
                         fontSize = 11.sp,
                         maxLines = 1
                     )
@@ -779,9 +783,9 @@ private fun ReportHeaderSection(
 
             // Shift Badge
             Surface(
-                color = Color.White.copy(alpha = 0.22f),
+                color = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color.White.copy(alpha = 0.22f),
                 shape = CircleShape,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f))
+                border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.4f))
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -791,14 +795,14 @@ private fun ReportHeaderSection(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(if (isDark) MaterialTheme.colorScheme.primary else Color.White)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = shiftBadgeText,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -930,11 +934,15 @@ private fun MetricItemBox(
     bgColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val isDark = isAppInDarkTheme()
+    val effectiveBg = if (isDark) color.copy(alpha = 0.18f) else bgColor
+    val effectiveBorder = if (isDark) color.copy(alpha = 0.35f) else color.copy(alpha = 0.2f)
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = bgColor,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.2f))
+        color = effectiveBg,
+        border = BorderStroke(1.dp, effectiveBorder)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
@@ -2138,7 +2146,7 @@ private fun ReportOutputCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp)
+                    .height(48.dp)
                     .testTag("btn_export_pdf"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary
@@ -2151,9 +2159,12 @@ private fun ReportOutputCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isExporting) "در حال ایجاد فایل PDF..." else "دریافت خروجی PDF (رسمی و فارسی)",
+                    text = if (isExporting) "در حال ایجاد فایل PDF..." else "دریافت خروجی PDF (رسمی)",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+                    fontSize = 12.5.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -2166,7 +2177,7 @@ private fun ReportOutputCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp)
+                    .height(48.dp)
                     .testTag("btn_export_excel"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2E7D32) // Forest Green for Excel
@@ -2179,9 +2190,12 @@ private fun ReportOutputCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isExporting) "در حال ایجاد فایل اکسل..." else "دریافت خروجی اکسل (Excel - چند برگ)",
+                    text = if (isExporting) "در حال ایجاد فایل اکسل..." else "دریافت خروجی اکسل (Excel)",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+                    fontSize = 12.5.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -2193,7 +2207,7 @@ private fun ReportOutputCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(44.dp)
+                    .height(46.dp)
                     .testTag("btn_view_full_report")
             ) {
                 Icon(
@@ -2205,7 +2219,10 @@ private fun ReportOutputCard(
                 Text(
                     text = "مشاهده متن گزارش و اشتراک متنی",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.5.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

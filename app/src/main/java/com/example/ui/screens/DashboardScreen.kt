@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.ui.theme.isAppInDarkTheme
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -855,8 +856,11 @@ private fun DashboardHeader(
     onNavigateToTasks: () -> Unit = {},
     onNavigateToCalendar: () -> Unit = {}
 ) {
+    val isDark = isAppInDarkTheme()
+    val headerBg = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary
+
     Surface(
-        color = MaterialTheme.colorScheme.primary,
+        color = headerBg,
         shadowElevation = 3.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1127,6 +1131,8 @@ private fun CardexView(
         }
     }
 
+    val isDark = isAppInDarkTheme()
+
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -1151,12 +1157,12 @@ private fun CardexView(
                 shape = RoundedCornerShape(10.dp),
                 border = BorderStroke(
                     width = if (isToday) 1.5.dp else 1.dp,
-                    color = if (isToday) Color(0xFFF59E0B) else Color(0xFFCBD5E1)
+                    color = if (isToday) Color(0xFFF59E0B) else if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color(0xFFCBD5E1)
                 ),
                 color = if (isToday) {
-                    Color(0xFFFEF3C7)
+                    if (isDark) Color(0xFF3E2C10) else Color(0xFFFEF3C7)
                 } else {
-                    Color(0xFFF1F5F9)
+                    if (isDark) MaterialTheme.colorScheme.surface else Color(0xFFF1F5F9)
                 },
                 shadowElevation = if (isToday) 1.dp else 0.dp
             ) {
@@ -1180,7 +1186,7 @@ private fun CardexView(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 15.sp,
-                                color = if (isToday) Color(0xFF92400E) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else Color(0xFF334155)
+                                color = if (isToday) (if (isDark) Color(0xFFFDE047) else Color(0xFF92400E)) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF334155)
                             )
                             if (isToday) {
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -1203,7 +1209,7 @@ private fun CardexView(
 
                         Text(
                             text = dayStatus.shiftType.title,
-                            color = getShiftCategoryTextColor(dayStatus.shiftType.category),
+                            color = getShiftCategoryTextColor(dayStatus.shiftType.category, isDark),
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 13.sp,
                             textAlign = TextAlign.End,
@@ -2075,6 +2081,37 @@ fun TodaySmartStatusHeader(
     onOpenFullDayAction: (() -> Unit)? = null,
     onNavigateToCalendar: () -> Unit = {}
 ) {
+    val isDark = isAppInDarkTheme()
+
+    val cardBg = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.12f)
+    val cardBorder = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.18f)
+    val textPrimary = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White
+    val textSecondary = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.90f)
+    val iconBoxBg = if (isDark) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.18f)
+    val iconBoxBorder = if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.25f)
+    val iconTint = if (isDark) MaterialTheme.colorScheme.primary else Color.White
+
+    // Action chip colors:
+    val otBg = if (isDark) Color(0xFF143823) else Color(0xFFE8FDF0)
+    val otBorder = if (isDark) Color(0xFF22C55E) else Color(0xFF86EFAC)
+    val otTint = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
+
+    val lvBg = if (isDark) Color(0xFF3B2012) else Color(0xFFFFF1E8)
+    val lvBorder = if (isDark) Color(0xFFF97316) else Color(0xFFFDBA74)
+    val lvTint = if (isDark) Color(0xFFFB923C) else Color(0xFFC2410C)
+
+    val rstBg = if (isDark) Color(0xFF113835) else Color(0xFFE6FFFA)
+    val rstBorder = if (isDark) Color(0xFF14B8A6) else Color(0xFF5EEAD4)
+    val rstTint = if (isDark) Color(0xFF2DD4BF) else Color(0xFF0F766E)
+
+    val swpBg = if (isDark) Color(0xFF2C1938) else Color(0xFFF5EDFF)
+    val swpBorder = if (isDark) Color(0xFFA855F7) else Color(0xFFD8B4FE)
+    val swpTint = if (isDark) Color(0xFFC084FC) else Color(0xFF6B21A8)
+
+    val ntBg = if (isDark) Color(0xFF382D12) else Color(0xFFFEF9C3)
+    val ntBorder = if (isDark) Color(0xFFEAB308) else Color(0xFFFDE047)
+    val ntTint = if (isDark) Color(0xFFFACC15) else Color(0xFFB45309)
+
     val workingHoursText = when (todayShift.category) {
         ShiftCategory.DAY -> "۰۷:۰۰ الی ۱۵:۰۰"
         ShiftCategory.EVENING -> "۱۵:۰۰ الی ۲۳:۰۰"
@@ -2094,11 +2131,11 @@ fun TodaySmartStatusHeader(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        // 1. Status Card (کارت وضعیت امروز و شیفت - ارتفاع بهینه و جمع‌وجور بدون فضای خالی اضافه)
+        // 1. Status Card
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = Color.White.copy(alpha = 0.12f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+            color = cardBg,
+            border = BorderStroke(1.dp, cardBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -2119,7 +2156,7 @@ fun TodaySmartStatusHeader(
                         Text(
                             text = "امروز: ${today.dayOfWeekName} ${today.day.toPersianDigits()} ${JalaliDate.MONTH_NAMES[today.month - 1]}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.90f),
+                            color = textSecondary,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp
                         )
@@ -2130,8 +2167,8 @@ fun TodaySmartStatusHeader(
                         Surface(
                             onClick = onQuickShiftSwitch,
                             shape = RoundedCornerShape(50),
-                            color = Color.White.copy(alpha = 0.22f),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                            color = if (isDark) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.22f),
+                            border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.35f)),
                             modifier = Modifier
                                 .testTag("btn_shift_action")
                                 .heightIn(min = 26.dp)
@@ -2144,13 +2181,13 @@ fun TodaySmartStatusHeader(
                                 Icon(
                                     imageVector = Icons.Default.SwapHoriz,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = textPrimary,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text(
                                     text = shiftButtonLabel,
-                                    color = Color.White,
+                                    color = textPrimary,
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -2168,15 +2205,15 @@ fun TodaySmartStatusHeader(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color.White.copy(alpha = 0.18f),
-                        border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.25f)),
+                        color = iconBoxBg,
+                        border = BorderStroke(0.8.dp, iconBoxBorder),
                         modifier = Modifier.size(34.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = getShiftCategoryIcon(todayShift.category),
                                 contentDescription = todayShift.title,
-                                tint = Color.White,
+                                tint = iconTint,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
@@ -2190,11 +2227,11 @@ fun TodaySmartStatusHeader(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.5.sp,
-                            color = Color.White
+                            color = textPrimary
                         )
                         Text(
                             text = workingHoursText,
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = textSecondary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -2205,11 +2242,11 @@ fun TodaySmartStatusHeader(
 
         Spacer(modifier = Modifier.height(5.dp))
 
-        // 2. Tomorrow's Shift Forecast Bar (بخش نوار فردا)
+        // 2. Tomorrow's Shift Forecast Bar
         Surface(
-            color = Color.White.copy(alpha = 0.12f),
+            color = cardBg,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+            border = BorderStroke(1.dp, cardBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -2225,14 +2262,14 @@ fun TodaySmartStatusHeader(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.5.sp,
-                        color = Color.White.copy(alpha = 0.85f)
+                        color = textSecondary
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "${tomorrow.dayOfWeekName} ${tomorrow.day.toPersianDigits()} ${JalaliDate.MONTH_NAMES[tomorrow.month - 1]}",
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.5.sp,
-                        color = Color.White,
+                        color = textPrimary,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -2254,12 +2291,12 @@ fun TodaySmartStatusHeader(
 
         Spacer(modifier = Modifier.height(5.dp))
 
-        // 3. Calendar View Shortcut Bar (زیر نوار فردا، هماهنگ با کادرهای هدر و با ارتفاع بهینه)
+        // 3. Calendar View Shortcut Bar
         Surface(
             onClick = onNavigateToCalendar,
-            color = Color.White.copy(alpha = 0.12f),
+            color = cardBg,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+            border = BorderStroke(1.dp, cardBorder),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -2277,13 +2314,13 @@ fun TodaySmartStatusHeader(
                         modifier = Modifier
                             .size(24.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.18f)),
+                            .background(iconBoxBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.CalendarMonth,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = iconTint,
                             modifier = Modifier.size(14.dp)
                         )
                     }
@@ -2292,7 +2329,7 @@ fun TodaySmartStatusHeader(
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.5.sp,
-                        color = Color.White
+                        color = textPrimary
                     )
                 }
 
@@ -2304,12 +2341,12 @@ fun TodaySmartStatusHeader(
                         text = "مشاهده تقویم",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFFDE047)
+                        color = if (isDark) MaterialTheme.colorScheme.primary else Color(0xFFFDE047)
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
-                        tint = Color(0xFFFDE047),
+                        tint = if (isDark) MaterialTheme.colorScheme.primary else Color(0xFFFDE047),
                         modifier = Modifier.size(13.dp)
                     )
                 }
@@ -2318,7 +2355,7 @@ fun TodaySmartStatusHeader(
 
         Spacer(modifier = Modifier.height(5.dp))
 
-        // 4. Quick Action Chips (۵ کادر عملیاتی گرد و حرفه‌ای: اضافه‌کاری، مرخصی، استراحت، تعویض شیفت، یادداشت)
+        // 4. Quick Action Chips (۵ کادر عملیاتی گرد: اضافه‌کاری، مرخصی، استراحت، تعویض شیفت، یادداشت)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -2326,9 +2363,9 @@ fun TodaySmartStatusHeader(
             // 1. Quick Overtime
             Surface(
                 onClick = onAddOvertimeToday,
-                color = Color(0xFFE8FDF0),
+                color = otBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, Color(0xFF86EFAC)),
+                border = BorderStroke(1.dp, otBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .weight(1f)
@@ -2342,7 +2379,7 @@ fun TodaySmartStatusHeader(
                     Icon(
                         imageVector = AppIcons.Overtime,
                         contentDescription = null,
-                        tint = Color(0xFF15803D),
+                        tint = otTint,
                         modifier = Modifier.size(13.5.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -2350,7 +2387,7 @@ fun TodaySmartStatusHeader(
                         text = "اضافه‌کاری",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF15803D),
+                        color = otTint,
                         maxLines = 1
                     )
                 }
@@ -2359,9 +2396,9 @@ fun TodaySmartStatusHeader(
             // 2. Quick Leave
             Surface(
                 onClick = onAddLeaveToday,
-                color = Color(0xFFFFF1E8),
+                color = lvBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, Color(0xFFFDBA74)),
+                border = BorderStroke(1.dp, lvBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .weight(1f)
@@ -2375,7 +2412,7 @@ fun TodaySmartStatusHeader(
                     Icon(
                         imageVector = AppIcons.Leave,
                         contentDescription = null,
-                        tint = Color(0xFFC2410C),
+                        tint = lvTint,
                         modifier = Modifier.size(13.5.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -2383,7 +2420,7 @@ fun TodaySmartStatusHeader(
                         text = "مرخصی",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFC2410C),
+                        color = lvTint,
                         maxLines = 1
                     )
                 }
@@ -2392,9 +2429,9 @@ fun TodaySmartStatusHeader(
             // 3. Quick Rest
             Surface(
                 onClick = onAddRestToday,
-                color = Color(0xFFE6FFFA),
+                color = rstBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, Color(0xFF5EEAD4)),
+                border = BorderStroke(1.dp, rstBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .weight(1f)
@@ -2408,7 +2445,7 @@ fun TodaySmartStatusHeader(
                     Icon(
                         imageVector = Icons.Default.Bedtime,
                         contentDescription = null,
-                        tint = Color(0xFF0F766E),
+                        tint = rstTint,
                         modifier = Modifier.size(13.5.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -2416,7 +2453,7 @@ fun TodaySmartStatusHeader(
                         text = "استراحت",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0F766E),
+                        color = rstTint,
                         maxLines = 1
                     )
                 }
@@ -2425,9 +2462,9 @@ fun TodaySmartStatusHeader(
             // 4. Quick Shift Swap
             Surface(
                 onClick = onAddSwapToday,
-                color = Color(0xFFF5EDFF),
+                color = swpBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, Color(0xFFD8B4FE)),
+                border = BorderStroke(1.dp, swpBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .weight(1f)
@@ -2441,7 +2478,7 @@ fun TodaySmartStatusHeader(
                     Icon(
                         imageVector = Icons.Default.SwapHoriz,
                         contentDescription = null,
-                        tint = Color(0xFF6B21A8),
+                        tint = swpTint,
                         modifier = Modifier.size(13.5.dp)
                     )
                     Spacer(modifier = Modifier.width(2.5.dp))
@@ -2449,7 +2486,7 @@ fun TodaySmartStatusHeader(
                         text = "تعویض شیفت",
                         fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF6B21A8),
+                        color = swpTint,
                         maxLines = 1
                     )
                 }
@@ -2458,9 +2495,9 @@ fun TodaySmartStatusHeader(
             // 5. Quick Note
             Surface(
                 onClick = onAddNoteToday,
-                color = Color(0xFFFEF9C3),
+                color = ntBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, Color(0xFFFDE047)),
+                border = BorderStroke(1.dp, ntBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .weight(1f)
@@ -2474,7 +2511,7 @@ fun TodaySmartStatusHeader(
                     Icon(
                         imageVector = AppIcons.DailyNote,
                         contentDescription = null,
-                        tint = Color(0xFFB45309),
+                        tint = ntTint,
                         modifier = Modifier.size(13.5.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -2482,7 +2519,7 @@ fun TodaySmartStatusHeader(
                         text = "یادداشت",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFB45309),
+                        color = ntTint,
                         maxLines = 1
                     )
                 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.example.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -259,9 +260,12 @@ private fun ActionMenuItem(
     color: Color,
     onClick: () -> Unit
 ) {
-    // Unconditionally bright light green (سبز روشن) with high-contrast text
-    val cardBg = Color(0xFFD4F4E4)
-    val cardBorder = Color(0xFF8CE0B8)
+    val isDark = isAppInDarkTheme()
+    val cardBg = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f) else Color(0xFFD4F4E4)
+    val cardBorder = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f) else Color(0xFF8CE0B8)
+    val iconBg = if (isDark) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else Color.White
+    val titleColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF064E3B)
+    val subtitleColor = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF166534)
 
     Card(
         onClick = onClick,
@@ -281,7 +285,7 @@ private fun ActionMenuItem(
         ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Color.White,
+                color = iconBg,
                 shadowElevation = 1.dp,
                 modifier = Modifier.size(40.dp)
             ) {
@@ -302,12 +306,12 @@ private fun ActionMenuItem(
                     text = title,
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp),
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF064E3B)
+                    color = titleColor
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF166534),
+                    color = subtitleColor,
                     fontSize = 11.sp
                 )
             }

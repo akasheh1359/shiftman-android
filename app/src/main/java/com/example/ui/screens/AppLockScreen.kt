@@ -3,18 +3,21 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
+import com.example.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +35,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Backspace
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,8 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +68,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
-import com.example.core.calendar.toPersianDigits
 import com.example.core.security.BiometricAuthHelper
 import com.example.core.security.BiometricAvailability
 import com.example.core.security.SecurityPreferences
@@ -82,25 +83,24 @@ fun AppLockScreen(
     val context = LocalContext.current
     val securityPrefs = remember { SecurityPreferences.getInstance(context) }
     val isBiometricEnabled by securityPrefs.isBiometricEnabled.collectAsState()
-    val userName by securityPrefs.userName.collectAsState()
 
     var enteredPin by remember { mutableStateOf("") }
     var isError by remember { mutableStateOf(false) }
     var isChecking by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
 
-    // Shake animation for error state
+    // Smooth subtle shake animation for error state
     val shakeOffset = remember { Animatable(0f) }
     LaunchedEffect(isError) {
         if (isError) {
-            shakeOffset.animateTo(16f, animationSpec = tween(45))
-            shakeOffset.animateTo(-16f, animationSpec = tween(45))
-            shakeOffset.animateTo(12f, animationSpec = tween(45))
-            shakeOffset.animateTo(-12f, animationSpec = tween(45))
-            shakeOffset.animateTo(6f, animationSpec = tween(45))
-            shakeOffset.animateTo(0f, animationSpec = tween(45))
+            shakeOffset.animateTo(14f, animationSpec = tween(40))
+            shakeOffset.animateTo(-14f, animationSpec = tween(40))
+            shakeOffset.animateTo(10f, animationSpec = tween(40))
+            shakeOffset.animateTo(-10f, animationSpec = tween(40))
+            shakeOffset.animateTo(5f, animationSpec = tween(40))
+            shakeOffset.animateTo(0f, animationSpec = tween(40))
         }
     }
 
@@ -127,164 +127,112 @@ fun AppLockScreen(
         }
     }
 
-    // Dynamic Color Palette for Delightful Ambiance
-    val bgColors = if (isDark) {
-        listOf(
-            Color(0xFF041C16), // Deep Night Emerald
-            Color(0xFF082B23), // Forest Twilight
-            Color(0xFF02110D)  // Deep Obsidian Teal
+    // Dynamic Color Palette for sleek, premium lock screen aesthetic
+    val bgGradient = if (isDark) {
+        Brush.verticalGradient(
+            listOf(
+                Color(0xFF0F172A), // Deep Slate Dark
+                Color(0xFF0B1320), // Midnight Shadow
+                Color(0xFF050B14)  // Obsidian Base
+            )
         )
     } else {
-        listOf(
-            Color(0xFFEBF7F2), // Crisp Mint Mist
-            Color(0xFFF6FBF9), // Soft Pearl White
-            Color(0xFFE2F3EC)  // Gentle Jade Cream
+        Brush.verticalGradient(
+            listOf(
+                Color(0xFFF8FAFC), // Ultra-clean Off-white Slate
+                Color(0xFFF1F5F9), // Pearl Grey
+                Color(0xFFE2E8F0)  // Soft Frosted Slate
+            )
         )
     }
 
-    val primaryAccent = if (isDark) Color(0xFF34D399) else Color(0xFF0F6E5B)
-    val secondaryAccent = if (isDark) Color(0xFF10B981) else Color(0xFF059669)
-    val textPrimary = if (isDark) Color(0xFFF1F5F9) else Color(0xFF0F362C)
-    val textSecondary = if (isDark) Color(0xFF94A3B8) else Color(0xFF4B6B60)
+    val primaryAccent = MaterialTheme.colorScheme.primary
+    val textPrimary = if (isDark) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+    val textSecondary = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(bgColors))
+            .background(bgGradient)
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Ambient decorative glow orbs
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val canvasWidth = size.width
-            val canvasHeight = size.height
-
-            // Top ambient glowing halo
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        primaryAccent.copy(alpha = if (isDark) 0.16f else 0.10f),
-                        Color.Transparent
-                    ),
-                    center = Offset(canvasWidth * 0.5f, canvasHeight * 0.16f),
-                    radius = canvasWidth * 0.55f
-                )
-            )
-
-            // Bottom subtle corner ambient aura
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        secondaryAccent.copy(alpha = if (isDark) 0.10f else 0.07f),
-                        Color.Transparent
-                    ),
-                    center = Offset(canvasWidth * 0.85f, canvasHeight * 0.88f),
-                    radius = canvasWidth * 0.5f
-                )
-            )
-        }
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             // ==========================================
-            // 1. Top Section: Glowing Shield/Lock Badge & Title
+            // 1. Top Section: Minimalist Security Lock Icon & Title
             // ==========================================
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Outer glowing emblem ring
+                // Sleek Outline Lock Badge
                 Box(
                     modifier = Modifier
-                        .size(80.dp)
+                        .size(68.dp)
                         .clip(CircleShape)
                         .background(
-                            Brush.sweepGradient(
-                                listOf(
-                                    primaryAccent.copy(alpha = 0.8f),
-                                    secondaryAccent.copy(alpha = 0.3f),
-                                    primaryAccent.copy(alpha = 0.9f)
-                                )
-                            )
-                        )
-                        .padding(2.dp),
+                            if (isDark) Color.White.copy(alpha = 0.06f)
+                            else primaryAccent.copy(alpha = 0.08f)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        shape = CircleShape,
-                        color = if (isDark) Color(0xFF0D2D25) else Color.White,
-                        shadowElevation = 8.dp
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Lock,
-                                contentDescription = "قفل برنامه",
-                                tint = primaryAccent,
-                                modifier = Modifier.size(38.dp)
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = "ورود به شیفت من",
+                        tint = if (isDark) Color(0xFF38BDF8) else primaryAccent,
+                        modifier = Modifier.size(30.dp)
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "ورود امن به شیفت من",
+                    text = "ورود به شیفت من",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = textPrimary,
                     fontSize = 22.sp
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                val subtitleText = if (userName.isNotBlank() && userName != "کاربر شیفت من") {
-                    "سلام $userName، رمز ۴ رقمی خود را وارد کنید"
-                } else {
-                    "لطفاً رمز عبور ۴ رقمی خود را وارد کنید"
-                }
-
                 Text(
-                    text = subtitleText,
+                    text = "برای ادامه، رمز ورود خود را وارد کنید",
                     style = MaterialTheme.typography.bodyMedium,
                     fontSize = 13.sp,
                     color = textSecondary,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(26.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
                 // ==========================================
-                // 2. PIN Dots Indicator (Strictly LTR sequence)
+                // 2. Center Section: PIN Dots Indicator (LTR)
                 // ==========================================
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.offset { IntOffset(shakeOffset.value.roundToInt(), 0) }
                     ) {
                         repeat(4) { index ->
                             val isFilled = index < enteredPin.length
                             val dotSize by animateDpAsState(
-                                targetValue = if (isFilled) 18.dp else 14.dp,
-                                animationSpec = tween(150),
+                                targetValue = if (isFilled) 16.dp else 12.dp,
+                                animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
                                 label = "dotSize"
                             )
 
                             Box(
-                                modifier = Modifier
-                                    .size(24.dp),
+                                modifier = Modifier.size(24.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Box(
@@ -293,33 +241,17 @@ fun AppLockScreen(
                                         .clip(CircleShape)
                                         .background(
                                             when {
-                                                isError -> Brush.linearGradient(
-                                                    listOf(Color(0xFFEF4444), Color(0xFFDC2626))
-                                                )
-                                                isFilled -> Brush.linearGradient(
-                                                    listOf(primaryAccent, secondaryAccent)
-                                                )
-                                                else -> Brush.linearGradient(
-                                                    if (isDark) {
-                                                        listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.04f))
-                                                    } else {
-                                                        listOf(Color.Black.copy(alpha = 0.04f), Color.Black.copy(alpha = 0.02f))
-                                                    }
-                                                )
+                                                isError -> Color(0xFFEF4444)
+                                                isFilled -> if (isDark) Color(0xFF38BDF8) else primaryAccent
+                                                else -> Color.Transparent
                                             }
                                         )
                                         .border(
                                             width = if (isFilled || isError) 0.dp else 1.5.dp,
-                                            brush = when {
-                                                isError -> Brush.linearGradient(listOf(Color(0xFFEF4444), Color(0xFFF87171)))
-                                                isFilled -> Brush.linearGradient(listOf(primaryAccent, secondaryAccent))
-                                                else -> Brush.linearGradient(
-                                                    if (isDark) {
-                                                        listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.15f))
-                                                    } else {
-                                                        listOf(primaryAccent.copy(alpha = 0.45f), primaryAccent.copy(alpha = 0.2f))
-                                                    }
-                                                )
+                                            color = when {
+                                                isError -> Color(0xFFEF4444)
+                                                isFilled -> Color.Transparent
+                                                else -> if (isDark) Color.White.copy(alpha = 0.35f) else textSecondary.copy(alpha = 0.45f)
                                             },
                                             shape = CircleShape
                                         )
@@ -329,27 +261,27 @@ fun AppLockScreen(
                     }
                 }
 
-                // Error Message Pill
+                // Smooth Error Message Pill
                 AnimatedVisibility(
                     visible = isError,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut()
+                    enter = fadeIn(tween(150)) + scaleIn(tween(150)),
+                    exit = fadeOut(tween(150)) + scaleOut(tween(150))
                 ) {
                     Surface(
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier.padding(top = 14.dp),
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFFEF4444).copy(alpha = if (isDark) 0.15f else 0.10f),
-                        border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.4f))
+                        color = Color(0xFFEF4444).copy(alpha = if (isDark) 0.16f else 0.10f),
+                        border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.35f))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ErrorOutline,
+                                imageVector = Icons.Outlined.ErrorOutline,
                                 contentDescription = null,
                                 tint = Color(0xFFEF4444),
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
@@ -364,7 +296,7 @@ fun AppLockScreen(
             }
 
             // ==========================================
-            // 3. Ergonomic Keypad Section (Strictly LTR: 1 2 3 / 4 5 6 / 7 8 9 / Bio 0 Back)
+            // 3. Bottom Section: Ergonomic Numeric Keypad (Strictly LTR)
             // ==========================================
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Column(
@@ -372,7 +304,7 @@ fun AppLockScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp)
+                        .padding(bottom = 8.dp)
                 ) {
                     val keys = listOf(
                         listOf("1", "2", "3"),
@@ -383,7 +315,7 @@ fun AppLockScreen(
 
                     keys.forEach { row ->
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(22.dp),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             row.forEach { key ->
@@ -395,10 +327,10 @@ fun AppLockScreen(
                                                 primaryAccent = primaryAccent,
                                                 content = {
                                                     Icon(
-                                                        imageVector = Icons.Default.Fingerprint,
+                                                        imageVector = Icons.Outlined.Fingerprint,
                                                         contentDescription = "ورود با اثر انگشت",
-                                                        tint = primaryAccent,
-                                                        modifier = Modifier.size(34.dp)
+                                                        tint = if (isDark) Color(0xFF38BDF8) else primaryAccent,
+                                                        modifier = Modifier.size(32.dp)
                                                     )
                                                 },
                                                 onClick = {
@@ -417,8 +349,8 @@ fun AppLockScreen(
                                                 }
                                             )
                                         } else {
-                                            // Empty balanced placeholder
-                                            Spacer(modifier = Modifier.size(74.dp))
+                                            // Invisible balanced placeholder to preserve 3-column symmetry
+                                            Spacer(modifier = Modifier.size(72.dp))
                                         }
                                     }
 
@@ -429,14 +361,14 @@ fun AppLockScreen(
                                             enabled = enteredPin.isNotEmpty(),
                                             content = {
                                                 Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.Backspace,
-                                                    contentDescription = "پاک کردن",
+                                                    imageVector = Icons.AutoMirrored.Outlined.Backspace,
+                                                    contentDescription = "حذف رقم",
                                                     tint = if (enteredPin.isNotEmpty()) {
                                                         textPrimary
                                                     } else {
-                                                        textSecondary.copy(alpha = 0.3f)
+                                                        textSecondary.copy(alpha = 0.25f)
                                                     },
-                                                    modifier = Modifier.size(26.dp)
+                                                    modifier = Modifier.size(24.dp)
                                                 )
                                             },
                                             onClick = {
@@ -448,13 +380,12 @@ fun AppLockScreen(
                                         )
                                     }
 
-                                    else -> {
-                                        KeypadNumberButton(
+                                     else -> {
+                                        KeypadDigitButton(
                                             digit = key,
                                             isDark = isDark,
                                             primaryAccent = primaryAccent,
                                             textPrimary = textPrimary,
-                                            textSecondary = textSecondary,
                                             onClick = {
                                                 if (enteredPin.length < 4 && !isChecking && !isError) {
                                                     val newPin = enteredPin + key
@@ -464,13 +395,13 @@ fun AppLockScreen(
                                                     if (newPin.length == 4) {
                                                         isChecking = true
                                                         coroutineScope.launch {
-                                                            delay(120) // Smooth micro-delay to let 4th dot light up
+                                                            delay(100) // Micro-delay so the 4th dot animates
                                                             if (securityPrefs.verifyPin(newPin)) {
                                                                 onUnlock()
                                                             } else {
                                                                 isError = true
                                                                 isChecking = false
-                                                                delay(650)
+                                                                delay(600)
                                                                 enteredPin = ""
                                                                 isError = false
                                                             }
@@ -491,93 +422,57 @@ fun AppLockScreen(
 }
 
 /**
- * Standard Phone & Security Keypad Number Button (LTR Layout) with Sub-label Letters
+ * Modern Flagship Lock Screen Number Button with Smooth Micro-Interaction & Clean English Digits
  */
 @Composable
-private fun KeypadNumberButton(
+private fun KeypadDigitButton(
     digit: String,
     isDark: Boolean,
     primaryAccent: Color,
     textPrimary: Color,
-    textSecondary: Color,
     onClick: () -> Unit
 ) {
-    val subText = when (digit) {
-        "2" -> "ABC"
-        "3" -> "DEF"
-        "4" -> "GHI"
-        "5" -> "JKL"
-        "6" -> "MNO"
-        "7" -> "PQRS"
-        "8" -> "TUV"
-        "9" -> "WXYZ"
-        "0" -> "+"
-        else -> ""
-    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.93f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 600f),
+        label = "btnScale"
+    )
 
     val buttonBg = if (isDark) {
-        Color.White.copy(alpha = 0.08f)
+        if (isPressed) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.08f)
     } else {
-        Color.White.copy(alpha = 0.90f)
+        if (isPressed) Color.Black.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.04f)
     }
 
-    val buttonBorder = if (isDark) {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.20f),
-                Color.White.copy(alpha = 0.05f)
-            )
-        )
-    } else {
-        Brush.linearGradient(
-            listOf(
-                primaryAccent.copy(alpha = 0.20f),
-                primaryAccent.copy(alpha = 0.08f)
-            )
-        )
-    }
-
-    Surface(
+    Box(
         modifier = Modifier
-            .size(74.dp)
+            .size(72.dp)
+            .scale(scale)
             .clip(CircleShape)
+            .background(buttonBg)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interactionSource,
                 indication = ripple(bounded = true, color = primaryAccent),
                 onClick = onClick
             ),
-        shape = CircleShape,
-        color = buttonBg,
-        shadowElevation = if (isDark) 0.dp else 3.dp,
-        border = BorderStroke(1.dp, buttonBorder)
+        contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = digit.toPersianDigits(),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = textPrimary,
-                lineHeight = 28.sp
-            )
-            if (subText.isNotBlank()) {
-                Text(
-                    text = subText,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.2.sp,
-                    color = textSecondary.copy(alpha = 0.85f)
-                )
-            }
-        }
+        Text(
+            text = digit,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
+            color = textPrimary,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
 /**
- * Action Button for Keypad (Biometric and Backspace)
+ * Modern Action Button for Lock Screen (Biometric & Backspace)
  */
 @Composable
 private fun KeypadActionButton(
@@ -587,32 +482,35 @@ private fun KeypadActionButton(
     content: @Composable () -> Unit,
     onClick: () -> Unit
 ) {
-    val buttonBg = if (isDark) {
-        Color.White.copy(alpha = 0.06f)
-    } else {
-        Color.White.copy(alpha = 0.85f)
-    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
 
-    val buttonBorder = if (isDark) {
-        BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) 0.92f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 600f),
+        label = "actionBtnScale"
+    )
+
+    val buttonBg = if (isDark) {
+        if (isPressed && enabled) Color.White.copy(alpha = 0.14f) else if (enabled) Color.White.copy(alpha = 0.06f) else Color.Transparent
     } else {
-        BorderStroke(1.dp, primaryAccent.copy(alpha = 0.15f))
+        if (isPressed && enabled) Color.Black.copy(alpha = 0.08f) else if (enabled) Color.Black.copy(alpha = 0.03f) else Color.Transparent
     }
 
     Surface(
         modifier = Modifier
-            .size(74.dp)
+            .size(72.dp)
+            .scale(scale)
             .clip(CircleShape)
             .clickable(
                 enabled = enabled,
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interactionSource,
                 indication = ripple(bounded = true, color = primaryAccent),
                 onClick = onClick
             ),
         shape = CircleShape,
         color = buttonBg,
-        shadowElevation = if (isDark || !enabled) 0.dp else 2.dp,
-        border = if (enabled) buttonBorder else null
+        shadowElevation = 0.dp
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -622,4 +520,3 @@ private fun KeypadActionButton(
         }
     }
 }
-

@@ -59,11 +59,20 @@ val TextDark = Color(0xFFE8EFEB)                 // Text color for dark mode
 /**
  * Text colors for shifts according to category (distinct high-contrast colors without background card)
  */
-fun getShiftCategoryTextColor(category: ShiftCategory): Color = when (category) {
-    ShiftCategory.DAY -> Color(0xFF047857)     // روزکار: سبز تیره زنده
-    ShiftCategory.EVENING -> Color(0xFFC2410C) // عصرکار: نارنجی آجری گرم
-    ShiftCategory.NIGHT -> Color(0xFF4338CA)   // شبکار: نیلی / سرمه‌ای پررنگ
-    ShiftCategory.REST -> Color(0xFF0284C7)    // استراحت: آبی اقیانوسی شفاف
+fun getShiftCategoryTextColor(category: ShiftCategory, isDark: Boolean = false): Color = if (isDark) {
+    when (category) {
+        ShiftCategory.DAY -> Color(0xFF4ADE80)     // Bright Mint Green
+        ShiftCategory.EVENING -> Color(0xFFFBBF24) // Bright Amber
+        ShiftCategory.NIGHT -> Color(0xFFA5B4FC)   // Bright Indigo/Lavender
+        ShiftCategory.REST -> Color(0xFF38BDF8)    // Bright Sky Blue
+    }
+} else {
+    when (category) {
+        ShiftCategory.DAY -> Color(0xFF047857)     // روزکار: سبز تیره زنده
+        ShiftCategory.EVENING -> Color(0xFFC2410C) // عصرکار: نارنجی آجری گرم
+        ShiftCategory.NIGHT -> Color(0xFF4338CA)   // شبکار: نیلی / سرمه‌ای پررنگ
+        ShiftCategory.REST -> Color(0xFF0284C7)    // استراحت: آبی اقیانوسی شفاف
+    }
 }
 
 

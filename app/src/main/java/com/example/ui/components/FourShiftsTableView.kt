@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +50,8 @@ import com.example.core.shift.ShiftType
 import com.example.ui.theme.ShiftHolidayColor
 import com.example.ui.theme.getShiftCategoryTextColor
 
+import com.example.ui.theme.isAppInDarkTheme
+
 /**
  * Four Shifts Monthly Table View (جدول چهارشیفت ماهانه: A, B, C, D)
  * Faithfully matches Screenshots 2, 3 and 4 with full 31-day coverage and today highlight.
@@ -63,6 +66,8 @@ fun FourShiftsTableView(
     modifier: Modifier = Modifier
 ) {
     if (days.isEmpty()) return
+
+    val isDark = isAppInDarkTheme()
 
     // Auto-scroll list state to today's date
     val listState = rememberLazyListState()
@@ -81,11 +86,12 @@ fun FourShiftsTableView(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Forest Green Table Column Header (Compact Height)
+        // Table Column Header (Compact Height)
         // In Persian RTL: Row items go from Right to Left!
         // Right-most: "روز", Next: "هفته", Next: "A", Next: "B", Next: "C", Next: "D"
         Surface(
-            color = MaterialTheme.colorScheme.primary,
+            color = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary,
+            border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
@@ -118,7 +124,7 @@ fun FourShiftsTableView(
                     ) {
                         Text(
                             text = "روز",
-                            color = Color.White,
+                            color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             lineHeight = 11.sp
@@ -132,7 +138,7 @@ fun FourShiftsTableView(
                     ) {
                         Text(
                             text = "هفته",
-                            color = Color.White,
+                            color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             lineHeight = 11.sp
@@ -147,8 +153,9 @@ fun FourShiftsTableView(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Surface(
-                                color = if (isActiveGroup) Color(0xFFFEF08A) else Color.Transparent,
-                                shape = RoundedCornerShape(3.dp)
+                                color = if (isActiveGroup) (if (isDark) Color(0xFF3B2E15) else Color(0xFFFEF08A)) else Color.Transparent,
+                                shape = RoundedCornerShape(3.dp),
+                                border = if (isActiveGroup && isDark) BorderStroke(0.8.dp, Color(0xFFEAB308)) else null
                             ) {
                                 Column(
                                     modifier = Modifier.padding(horizontal = 3.dp, vertical = 0.5.dp),
@@ -157,14 +164,14 @@ fun FourShiftsTableView(
                                 ) {
                                     Text(
                                         text = groupCode,
-                                        color = if (isActiveGroup) Color(0xFF713F12) else Color.White,
+                                        color = if (isActiveGroup) (if (isDark) Color(0xFFFDE047) else Color(0xFF713F12)) else (if (isDark) MaterialTheme.colorScheme.onSurface else Color.White),
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 10.5.sp,
                                         lineHeight = 11.sp
                                     )
                                     Text(
                                         text = if (isActiveGroup) "شیفت شما" else "گروه",
-                                        color = if (isActiveGroup) Color(0xFF854D0E) else Color.White.copy(alpha = 0.85f),
+                                        color = if (isActiveGroup) (if (isDark) Color(0xFFFEF08A) else Color(0xFF854D0E)) else (if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.85f)),
                                         fontSize = 7.sp,
                                         lineHeight = 8.sp,
                                         fontWeight = FontWeight.Bold
@@ -204,9 +211,18 @@ fun FourShiftsTableView(
                 val shiftC = fourShifts["C"] ?: ShiftType.DAY
                 val shiftD = fourShifts["D"] ?: ShiftType.DAY
 
-                // Row container:
-                // - Normal days: Distinct grayish background (Color(0xFFF1F5F9)) with border Color(0xFFCBD5E1)
-                // - Today: Distinct warm golden/amber background (Color(0xFFFEF3C7)) with border Color(0xFFF59E0B)
+                val rowBg = if (isDark) {
+                    if (isToday) Color(0xFF3B2818) else MaterialTheme.colorScheme.surface
+                } else {
+                    if (isToday) Color(0xFFFEF3C7) else Color(0xFFF1F5F9)
+                }
+
+                val rowBorderColor = if (isDark) {
+                    if (isToday) Color(0xFFF97316) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                } else {
+                    if (isToday) Color(0xFFF59E0B) else Color(0xFFCBD5E1)
+                }
+
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -214,12 +230,12 @@ fun FourShiftsTableView(
                         .border(
                             border = BorderStroke(
                                 width = if (isToday) 1.5.dp else 1.dp,
-                                color = if (isToday) Color(0xFFF59E0B) else Color(0xFFCBD5E1)
+                                color = rowBorderColor
                             ),
                             shape = RoundedCornerShape(8.dp)
                         ),
                     shape = RoundedCornerShape(8.dp),
-                    color = if (isToday) Color(0xFFFEF3C7) else Color(0xFFF1F5F9)
+                    color = rowBg
                 ) {
                     Row(
                         modifier = Modifier
@@ -236,7 +252,11 @@ fun FourShiftsTableView(
                                 text = dayStatus.date.day.toPersianDigits(),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (isToday) Color(0xFFD97706) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else Color(0xFF334155),
+                                color = if (isDark) {
+                                    if (isToday) Color(0xFFFBBF24) else if (dayStatus.isOfficialHoliday) Color(0xFFFB7185) else MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    if (isToday) Color(0xFFD97706) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else Color(0xFF334155)
+                                },
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -254,18 +274,22 @@ fun FourShiftsTableView(
                                     text = dayStatus.date.dayOfWeekName,
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isToday) Color(0xFF92400E) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else Color(0xFF334155),
+                                    color = if (isDark) {
+                                        if (isToday) Color(0xFFFDE68A) else if (dayStatus.isOfficialHoliday) Color(0xFFFB7185) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        if (isToday) Color(0xFF92400E) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else Color(0xFF334155)
+                                    },
                                     textAlign = TextAlign.Center
                                 )
                                 if (isToday) {
                                     Spacer(modifier = Modifier.width(3.dp))
                                     Surface(
-                                        color = Color(0xFFD97706),
+                                        color = if (isDark) Color(0xFFF59E0B) else Color(0xFFD97706),
                                         shape = RoundedCornerShape(3.dp)
                                     ) {
                                         Text(
                                             text = "امروز",
-                                            color = Color.White,
+                                            color = if (isDark) Color(0xFF1E140A) else Color.White,
                                             fontSize = 8.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
@@ -313,7 +337,8 @@ private fun ShiftGroupCell(
     shiftType: ShiftType,
     modifier: Modifier = Modifier
 ) {
-    val textColor = getShiftCategoryTextColor(shiftType.category)
+    val isDark = isAppInDarkTheme()
+    val textColor = getShiftCategoryTextColor(shiftType.category, isDark)
 
     Box(
         modifier = modifier.heightIn(min = 28.dp),

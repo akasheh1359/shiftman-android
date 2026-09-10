@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.example.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -767,9 +768,11 @@ private fun CalendarScreenHeader(
 ) {
     val monthName = JalaliDate.MONTH_NAMES.getOrElse(month - 1) { "" }
 
+    val isDark = isAppInDarkTheme()
     Surface(
-        color = MaterialTheme.colorScheme.primary,
-        shadowElevation = 3.dp,
+        color = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary,
+        shadowElevation = if (isDark) 0.dp else 3.dp,
+        border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -792,26 +795,26 @@ private fun CalendarScreenHeader(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.18f)),
+                            .background(if (isDark) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.18f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.CalendarMonth,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (isDark) MaterialTheme.colorScheme.primary else Color.White,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                     Column {
                         Text(
                             text = "تقویم شیفت",
-                            color = Color.White,
+                            color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             text = "مشاهده و مدیریت شیفت‌ها و رویدادها",
-                            color = Color.White.copy(alpha = 0.82f),
+                            color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.82f),
                             fontSize = 11.sp
                         )
                     }
@@ -821,8 +824,8 @@ private fun CalendarScreenHeader(
                 Surface(
                     onClick = onGoToToday,
                     shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.18f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
+                    color = if (isDark) MaterialTheme.colorScheme.surfaceVariant else Color.White.copy(alpha = 0.18f),
+                    border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.3f)),
                     modifier = Modifier.testTag("calendar_today_button")
                 ) {
                     Row(
@@ -833,12 +836,12 @@ private fun CalendarScreenHeader(
                         Icon(
                             imageVector = Icons.Default.Today,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = if (isDark) MaterialTheme.colorScheme.primary else Color.White,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = "امروز",
-                            color = Color.White,
+                            color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -851,8 +854,8 @@ private fun CalendarScreenHeader(
             // Month Navigation Row (‹  شهریور ۱۴۰۵  ›)
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                color = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.14f),
+                border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.22f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -870,7 +873,7 @@ private fun CalendarScreenHeader(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "ماه قبل",
-                            tint = Color.White,
+                            tint = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -888,14 +891,14 @@ private fun CalendarScreenHeader(
                         ) {
                             Text(
                                 text = "$monthName ${year.toString().toPersianDigits()}",
-                                color = Color.White,
+                                color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
                                 contentDescription = "انتخاب ماه",
-                                tint = Color.White.copy(alpha = 0.85f),
+                                tint = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.85f),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -909,7 +912,7 @@ private fun CalendarScreenHeader(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = "ماه بعد",
-                            tint = Color.White,
+                            tint = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -921,7 +924,7 @@ private fun CalendarScreenHeader(
 
 @Composable
 private fun CalendarGuidanceBanner() {
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val bgColor = if (isDark) Color(0xFF3E2723) else Color(0xFFFFF3E0)
     val borderColor = if (isDark) Color(0xFF8D6E63) else Color(0xFFFFB74D)
     val textColor = if (isDark) Color(0xFFFFE0B2) else Color(0xFFB71C1C)
@@ -1106,14 +1109,15 @@ private fun DayCalendarCell(
     hasNote: Boolean,
     onClick: () -> Unit
 ) {
-    val brickYellow = Color(0xFFFFDFCE)
-    val brickBorder = Color(0xFFD9532F)
+    val isDark = isAppInDarkTheme()
+    val brickYellow = if (isDark) Color(0xFF3B2818) else Color(0xFFFFDFCE)
+    val brickBorder = if (isDark) Color(0xFFF97316) else Color(0xFFD9532F)
 
     // Dynamic border and background styling
     val borderColor = when {
         isToday -> if (isSelected) MaterialTheme.colorScheme.primary else brickBorder
         isSelected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isDark) 0.5f else 0.35f)
     }
 
     val borderWidth = when {
@@ -1124,16 +1128,16 @@ private fun DayCalendarCell(
 
     val cellBackground = when {
         isToday -> brickYellow
-        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.6f else 0.35f)
         else -> MaterialTheme.colorScheme.surface
     }
 
     // Shift styling: Clean modern colored text without box
     val (shiftLabel, shiftTextColor) = when (shiftType.category) {
-        ShiftCategory.DAY -> Pair("روزکار", Color(0xFF15803D))
-        ShiftCategory.EVENING -> Pair("عصر", Color(0xFFB45309))
-        ShiftCategory.NIGHT -> Pair("شبکار", Color(0xFF4338CA))
-        ShiftCategory.REST -> Pair("استراحت", Color(0xFF64748B))
+        ShiftCategory.DAY -> Pair("روزکار", if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D))
+        ShiftCategory.EVENING -> Pair("عصر", if (isDark) Color(0xFFFBBF24) else Color(0xFFB45309))
+        ShiftCategory.NIGHT -> Pair("شبکار", if (isDark) Color(0xFFA5B4FC) else Color(0xFF4338CA))
+        ShiftCategory.REST -> Pair("استراحت", if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
     }
 
     Card(
@@ -1608,6 +1612,7 @@ private fun MonthlyOccasionsCard(
     onSelectDate: (JalaliDate) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val isDark = isAppInDarkTheme()
     val monthName = JalaliDate.MONTH_NAMES.getOrElse(month - 1) { "" }
 
     Card(
@@ -1638,13 +1643,13 @@ private fun MonthlyOccasionsCard(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFE11D48).copy(alpha = 0.12f)),
+                            .background(if (isDark) Color(0xFFE11D48).copy(alpha = 0.22f) else Color(0xFFE11D48).copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = null,
-                            tint = Color(0xFFE11D48),
+                            tint = if (isDark) Color(0xFFFB7185) else Color(0xFFE11D48),
                             modifier = Modifier.size(15.dp)
                         )
                     }
@@ -1662,6 +1667,7 @@ private fun MonthlyOccasionsCard(
                             text = occasions.size.toString().toPersianDigits(),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                         )
                     }
@@ -1700,10 +1706,18 @@ private fun MonthlyOccasionsCard(
                                     .fillMaxWidth()
                                     .clickable { onSelectDate(item.date) },
                                 shape = RoundedCornerShape(10.dp),
-                                color = if (item.isOfficialHoliday) Color(0xFFFEF2F2) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                color = if (item.isOfficialHoliday) {
+                                    if (isDark) Color(0xFF3B1820) else Color(0xFFFEF2F2)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                },
                                 border = BorderStroke(
                                     0.8.dp,
-                                    if (item.isOfficialHoliday) Color(0xFFFCA5A5) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                    if (item.isOfficialHoliday) {
+                                        if (isDark) Color(0xFF9F1239) else Color(0xFFFCA5A5)
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                    }
                                 )
                             ) {
                                 Row(
@@ -1722,7 +1736,7 @@ private fun MonthlyOccasionsCard(
                                             text = "${item.date.day.toString().toPersianDigits()} $monthName",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
-                                            color = if (item.isOfficialHoliday) Color(0xFFE11D48) else MaterialTheme.colorScheme.primary
+                                            color = if (item.isOfficialHoliday) (if (isDark) Color(0xFFFB7185) else Color(0xFFE11D48)) else MaterialTheme.colorScheme.primary
                                         )
                                         Text(
                                             text = item.titles.joinToString(" / "),
@@ -1736,7 +1750,7 @@ private fun MonthlyOccasionsCard(
                                     if (item.isOfficialHoliday) {
                                         Surface(
                                             shape = RoundedCornerShape(50),
-                                            color = Color(0xFFE11D48)
+                                            color = if (isDark) Color(0xFF9F1239) else Color(0xFFE11D48)
                                         ) {
                                             Text(
                                                 text = "تعطیل",

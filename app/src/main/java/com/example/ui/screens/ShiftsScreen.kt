@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.isAppInDarkTheme
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -179,8 +181,10 @@ fun ShiftsScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
+            val isDark = isAppInDarkTheme()
             Surface(
-                color = MaterialTheme.colorScheme.primary,
+                color = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary,
+                border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -192,13 +196,13 @@ fun ShiftsScreen(
                         text = "نوبت کاری",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "الگوی کاری خود را انتخاب یا مدیریت کنید",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.88f),
+                        color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.88f),
                         fontSize = 12.sp
                     )
                 }
