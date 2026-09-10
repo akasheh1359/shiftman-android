@@ -2144,7 +2144,7 @@ private fun ReportOutputCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp)
+                    .height(48.dp)
                     .testTag("btn_export_pdf"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary
@@ -2157,9 +2157,12 @@ private fun ReportOutputCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isExporting) "در حال ایجاد فایل PDF..." else "دریافت خروجی PDF (رسمی و فارسی)",
+                    text = if (isExporting) "در حال ایجاد فایل PDF..." else "دریافت خروجی PDF (رسمی)",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+                    fontSize = 12.5.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -2172,7 +2175,7 @@ private fun ReportOutputCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(46.dp)
+                    .height(48.dp)
                     .testTag("btn_export_excel"),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2E7D32) // Forest Green for Excel
@@ -2185,9 +2188,12 @@ private fun ReportOutputCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isExporting) "در حال ایجاد فایل اکسل..." else "دریافت خروجی اکسل (Excel - چند برگ)",
+                    text = if (isExporting) "در حال ایجاد فایل اکسل..." else "دریافت خروجی اکسل (Excel)",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+                    fontSize = 12.5.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -2199,7 +2205,7 @@ private fun ReportOutputCard(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(44.dp)
+                    .height(46.dp)
                     .testTag("btn_view_full_report")
             ) {
                 Icon(
@@ -2211,7 +2217,10 @@ private fun ReportOutputCard(
                 Text(
                     text = "مشاهده متن گزارش و اشتراک متنی",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.5.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
