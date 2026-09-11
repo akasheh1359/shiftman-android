@@ -25,6 +25,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.example.MainActivity
 
@@ -44,7 +45,8 @@ class TodayShiftWidget : GlanceAppWidget() {
                         .clickable(actionStartActivity<MainActivity>())
                 ) {
                     Column(
-                        modifier = GlanceModifier.fillMaxSize()
+                        modifier = GlanceModifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.End
                     ) {
                         // Header: Date & Day of Week
                         Row(
@@ -53,11 +55,13 @@ class TodayShiftWidget : GlanceAppWidget() {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "📅 ${data.dayOfWeekName} ${data.dateString}",
+                                text = "\u200F${data.dayOfWeekName} ${data.dateString} 📅",
+                                modifier = GlanceModifier.fillMaxWidth(),
                                 style = TextStyle(
                                     color = androidx.glance.unit.ColorProvider(Color.White),
                                     fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.End
                                 )
                             )
                         }
@@ -72,32 +76,30 @@ class TodayShiftWidget : GlanceAppWidget() {
                                 .cornerRadius(12.dp)
                                 .padding(vertical = 6.dp, horizontal = 10.dp)
                         ) {
-                            Row(
+                            Column(
                                 modifier = GlanceModifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
                                 horizontalAlignment = Alignment.End
                             ) {
-                                Column(
-                                    modifier = GlanceModifier.defaultWeight(),
-                                    horizontalAlignment = Alignment.Start
-                                ) {
-                                    Text(
-                                        text = "${data.shiftIcon} ${data.shiftTitle}",
-                                        style = TextStyle(
-                                            color = androidx.glance.unit.ColorProvider(Color(data.primaryColorHex)),
-                                            fontSize = 14.5.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
+                                Text(
+                                    text = "\u200F${data.shiftTitle} ${data.shiftIcon}",
+                                    modifier = GlanceModifier.fillMaxWidth(),
+                                    style = TextStyle(
+                                        color = androidx.glance.unit.ColorProvider(Color(data.primaryColorHex)),
+                                        fontSize = 14.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.End
                                     )
-                                    Spacer(modifier = GlanceModifier.height(2.dp))
-                                    Text(
-                                        text = "⏰ ${data.shiftTimeRange}",
-                                        style = TextStyle(
-                                            color = androidx.glance.unit.ColorProvider(Color(0xFF475569)),
-                                            fontSize = 11.5.sp
-                                        )
+                                )
+                                Spacer(modifier = GlanceModifier.height(2.dp))
+                                Text(
+                                    text = "\u200F${data.shiftTimeRange} ⏰",
+                                    modifier = GlanceModifier.fillMaxWidth(),
+                                    style = TextStyle(
+                                        color = androidx.glance.unit.ColorProvider(Color(0xFF475569)),
+                                        fontSize = 11.5.sp,
+                                        textAlign = TextAlign.End
                                     )
-                                }
+                                )
                             }
                         }
 
@@ -110,11 +112,13 @@ class TodayShiftWidget : GlanceAppWidget() {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = data.countdownText,
+                                text = "\u200F${data.countdownText}",
+                                modifier = GlanceModifier.fillMaxWidth(),
                                 style = TextStyle(
                                     color = androidx.glance.unit.ColorProvider(Color(0xFF38BDF8)),
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
                                 )
                             )
                         }

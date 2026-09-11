@@ -14,6 +14,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.example.MainActivity
 
@@ -42,14 +44,17 @@ class SalaryWidget : GlanceAppWidget() {
                         .clickable(actionStartActivity<MainActivity>())
                 ) {
                     Column(
-                        modifier = GlanceModifier.fillMaxSize()
+                        modifier = GlanceModifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.End
                     ) {
                         Text(
-                            text = "💰 حقوق تخمینی ${data.monthName}:",
+                            text = "\u200Fحقوق تخمینی ${data.monthName} 💰",
+                            modifier = GlanceModifier.fillMaxWidth(),
                             style = TextStyle(
                                 color = androidx.glance.unit.ColorProvider(Color.White),
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.End
                             )
                         )
 
@@ -62,21 +67,28 @@ class SalaryWidget : GlanceAppWidget() {
                                 .cornerRadius(12.dp)
                                 .padding(vertical = 6.dp, horizontal = 10.dp)
                         ) {
-                            Column {
+                            Column(
+                                modifier = GlanceModifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.End
+                            ) {
                                 Text(
-                                    text = data.estimatedSalaryFormatted,
+                                    text = "\u200F${data.estimatedSalaryFormatted}",
+                                    modifier = GlanceModifier.fillMaxWidth(),
                                     style = TextStyle(
                                         color = androidx.glance.unit.ColorProvider(Color(0xFF34D399)),
                                         fontSize = 14.5.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.End
                                     )
                                 )
                                 Spacer(modifier = GlanceModifier.height(2.dp))
                                 Text(
-                                    text = "کارکرد: ${data.workDaysCount} روز | اضافه‌کاری: ${data.overtimeHours} س",
+                                    text = "\u200Fکارکرد: ${data.workDaysCount} روز | اضافه‌کاری: ${data.overtimeHours} س",
+                                    modifier = GlanceModifier.fillMaxWidth(),
                                     style = TextStyle(
                                         color = androidx.glance.unit.ColorProvider(Color(0xFFA7F3D0)),
-                                        fontSize = 10.5.sp
+                                        fontSize = 10.5.sp,
+                                        textAlign = TextAlign.End
                                     )
                                 )
                             }

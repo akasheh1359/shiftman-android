@@ -11,9 +11,8 @@ import com.example.core.calendar.Holidays
 import com.example.core.calendar.JalaliDate
 import com.example.core.notification.NotificationChannelManager
 import com.example.core.notification.NotificationPreferences
-import com.example.core.shift.MainShiftType
 import com.example.core.shift.ShiftCalculationEngine
-import com.example.core.shift.ShiftGroup
+import com.example.core.shift.ShiftCategory
 import com.example.core.shift.ShiftSchedule
 import com.example.data.repository.ShiftRepository
 import kotlinx.coroutines.flow.firstOrNull
@@ -28,11 +27,12 @@ object NotificationHelper {
         val dayName = today.dayOfWeekName
         val dayNum = today.day.toString().toPersianDigits()
         val monthName = today.monthName
+        val yearNum = today.year.toString().toPersianDigits()
 
         val collapsedTitle = if (prefs.showDateInNotification.value) {
-            "📅 $dayName $dayNum $monthName"
+            "\u200F$dayName $dayNum $monthName $yearNum"
         } else {
-            "شیفت من"
+            "\u200Fشیفت من"
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -47,8 +47,9 @@ object NotificationHelper {
 
         return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
             .setSmallIcon(R.mipmap.ic_launcher)
+            .setSubText("\u200Fشیفت من")
             .setContentTitle(collapsedTitle)
-            .setContentText("برنامه شیفت کاری")
+            .setContentText("\u200Fدر حال بروزرسانی اطلاعات شیفت...")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setAutoCancel(false)
@@ -73,40 +74,66 @@ object NotificationHelper {
 
         val holiday = if (prefs.showHolidaysInNotification.value) Holidays.getHoliday(today) else null
 
-        // Format dates
+        // Persian formatted dates with Persian numerals
         val dayName = today.dayOfWeekName
         val dayNum = today.day.toString().toPersianDigits()
         val monthName = today.monthName
         val yearNum = today.year.toString().toPersianDigits()
+        val fullDateText = "\u200F$dayName $dayNum $monthName $yearNum"
 
+        // Prominent title: today's full Persian date
         val collapsedTitle = if (prefs.showDateInNotification.value) {
-            "📅 $dayName $dayNum $monthName"
+            fullDateText
         } else {
-            "شیفت من"
+            "\u200Fشیفت من"
         }
 
-        val collapsedText = if (prefs.showTodayShiftInNotification.value) {
-            "${todayStatus.shiftType.icon} ${todayStatus.shiftType.title}"
+        // Today's shift information
+        val todayShift = todayStatus.shiftType
+        val collapsedText = if (!prefs.showTodayShiftInNotification.value) {
+            "\u200Fبرنامه شیفت کاری"
+        } else if (!todayShift.isWork) {
+            "\u200Fامروز: استراحت 🏖"
         } else {
-            "برنامه شیفت کاری"
+            if (prefs.showShiftTimeInNotification.value && todayShift.startTime.isNotEmpty() && todayShift.endTime.isNotEmpty()) {
+                val timeRange = "${todayShift.startTime.toPersianDigits()} تا ${todayShift.endTime.toPersianDigits()}"
+                "\u200Fامروز: ${todayShift.title} ($timeRange)"
+            } else {
+                "\u200Fامروز: ${todayShift.title} ${todayShift.icon}"
+            }
         }
 
-        // Expanded view details matching prompt specification
-        val expandedTextBuilder = StringBuilder()
-        if (prefs.showDateInNotification.value) {
-            expandedTextBuilder.append("📅 $dayName $dayNum $monthName $yearNum\n")
-        }
-        if (holiday != null) {
-            expandedTextBuilder.append("🎉 مناسبت: ${holiday.title}\n")
-        }
+        // Expanded view details
+        val expandedLines = mutableListOf<String>()
+
+        // 1. Today shift line
         if (prefs.showTodayShiftInNotification.value) {
-            expandedTextBuilder.append("${todayStatus.shiftType.icon} شیفت امروز: ${todayStatus.shiftType.title}\n")
+            if (!todayShift.isWork) {
+                expandedLines.add("\u200F• امروز: استراحت 🏖")
+            } else {
+                val timePart = if (prefs.showShiftTimeInNotification.value && todayShift.startTime.isNotEmpty() && todayShift.endTime.isNotEmpty()) {
+                    " (${todayShift.startTime.toPersianDigits()} الی ${todayShift.endTime.toPersianDigits()})"
+                } else ""
+                expandedLines.add("\u200F• امروز: ${todayShift.title} ${todayShift.icon}$timePart")
+            }
         }
-        if (prefs.showShiftTimeInNotification.value && todayStatus.shiftType.isWork) {
-            expandedTextBuilder.append("⏰ ${todayStatus.shiftType.startTime} تا ${todayStatus.shiftType.endTime}\n")
-        }
+
+        // 2. Tomorrow shift line
         if (prefs.showNextShiftInNotification.value) {
-            expandedTextBuilder.append("➡ شیفت بعدی: ${nextStatus.shiftType.title}")
+            val nextShift = nextStatus.shiftType
+            if (!nextShift.isWork) {
+                expandedLines.add("\u200F• فردا: استراحت 🏖")
+            } else {
+                val nextTimePart = if (prefs.showShiftTimeInNotification.value && nextShift.startTime.isNotEmpty() && nextShift.endTime.isNotEmpty()) {
+                    " (${nextShift.startTime.toPersianDigits()} الی ${nextShift.endTime.toPersianDigits()})"
+                } else ""
+                expandedLines.add("\u200F• فردا: ${nextShift.title} ${nextShift.icon}$nextTimePart")
+            }
+        }
+
+        // 3. Holiday / Occasion
+        if (holiday != null) {
+            expandedLines.add("\u200F• مناسبت: ${holiday.title} 🎉")
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -119,15 +146,28 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Clean, structured BigTextStyle
         val bigStyle = NotificationCompat.BigTextStyle()
-            .setBigContentTitle("شیفت من — $dayName $dayNum $monthName")
-            .bigText(expandedTextBuilder.toString().trim())
+            .setBigContentTitle(fullDateText)
+            .setSummaryText("\u200Fشیفت من")
+            .bigText(expandedLines.joinToString("\n"))
+
+        // Color accent matching today's shift
+        val shiftAccentColor = when (todayShift.category) {
+            ShiftCategory.DAY -> 0xFF2563EB.toInt()
+            ShiftCategory.EVENING -> 0xFFD97706.toInt()
+            ShiftCategory.NIGHT -> 0xFF7C3AED.toInt()
+            ShiftCategory.REST -> 0xFF059669.toInt()
+        }
 
         return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
             .setSmallIcon(R.mipmap.ic_launcher)
+            .setSubText("\u200Fشیفت من")
             .setContentTitle(collapsedTitle)
             .setContentText(collapsedText)
             .setStyle(bigStyle)
+            .setColor(shiftAccentColor)
+            .setColorized(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setAutoCancel(false)

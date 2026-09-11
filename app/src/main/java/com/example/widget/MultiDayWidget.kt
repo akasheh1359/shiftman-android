@@ -25,6 +25,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import com.example.MainActivity
 
@@ -44,21 +45,25 @@ class MultiDayWidget : GlanceAppWidget() {
                         .clickable(actionStartActivity<MainActivity>())
                 ) {
                     Column(
-                        modifier = GlanceModifier.fillMaxSize()
+                        modifier = GlanceModifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.End
                     ) {
                         Text(
-                            text = "📅 برنامه چند روز آینده:",
+                            text = "\u200Fبرنامه چند روز آینده 📅",
+                            modifier = GlanceModifier.fillMaxWidth(),
                             style = TextStyle(
                                 color = androidx.glance.unit.ColorProvider(Color.White),
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.End
                             )
                         )
 
                         Spacer(modifier = GlanceModifier.height(6.dp))
 
                         Column(
-                            modifier = GlanceModifier.fillMaxWidth()
+                            modifier = GlanceModifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.End
                         ) {
                             items.take(5).forEach { item ->
                                 Row(
@@ -69,23 +74,27 @@ class MultiDayWidget : GlanceAppWidget() {
                                         .padding(vertical = 3.dp, horizontal = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    // Left side: Shift title and icon
                                     Text(
-                                        text = item.dayLabel,
-                                        style = TextStyle(
-                                            color = androidx.glance.unit.ColorProvider(Color(0xFF94A3B8)),
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    )
-                                    Spacer(modifier = GlanceModifier.defaultWeight())
-                                    Text(
-                                        text = "${item.shiftIcon} ${item.shiftTitle}",
+                                        text = "\u200F${item.shiftTitle} ${item.shiftIcon}",
                                         style = TextStyle(
                                             color = androidx.glance.unit.ColorProvider(
                                                 if (item.isWorkDay) Color(0xFF38BDF8) else Color(0xFF4ADE80)
                                             ),
                                             fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.Start
+                                        )
+                                    )
+                                    Spacer(modifier = GlanceModifier.defaultWeight())
+                                    // Right side: Day label
+                                    Text(
+                                        text = "\u200F${item.dayLabel}",
+                                        style = TextStyle(
+                                            color = androidx.glance.unit.ColorProvider(Color(0xFF94A3B8)),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.End
                                         )
                                     )
                                 }
