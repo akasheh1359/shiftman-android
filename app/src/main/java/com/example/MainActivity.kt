@@ -246,6 +246,12 @@ fun ShiftManApp(viewModel: MainViewModel) {
                             },
                             onNavigateToCalendar = {
                                 navigateToRoute(Screen.Calendar.route)
+                            },
+                            onNavigateToReports = {
+                                navigateToRoute(Screen.Reports.route)
+                            },
+                            onNavigateToSettings = {
+                                navigateToRoute(Screen.Settings.route)
                             }
                         )
                     }
@@ -446,6 +452,12 @@ fun ShiftManApp(viewModel: MainViewModel) {
                             },
                             onNavigateToCalendar = {
                                 navigateToRoute(Screen.Calendar.route)
+                            },
+                            onNavigateToReports = {
+                                navigateToRoute(Screen.Reports.route)
+                            },
+                            onNavigateToSettings = {
+                                navigateToRoute(Screen.Settings.route)
                             }
                         )
                     }

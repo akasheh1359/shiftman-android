@@ -2,6 +2,9 @@ package com.example.ui.screens
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,12 +40,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.AssignmentTurnedIn
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -161,7 +167,9 @@ fun DashboardScreen(
     onSaveNote: (String, String) -> Unit,
     onNavigateToShiftBuilder: () -> Unit,
     onNavigateToTasks: () -> Unit = {},
-    onNavigateToCalendar: () -> Unit = {}
+    onNavigateToCalendar: () -> Unit = {},
+    onNavigateToReports: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val today = remember { JalaliDate.today() }
     var currentYear by remember { mutableIntStateOf(today.year) }
@@ -315,7 +323,7 @@ fun DashboardScreen(
     val shiftButtonLabel = activePattern?.shiftName ?: "انتخاب شیفت"
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // 1. Dashboard Header with Integrated Tabs matching screenshots
+        // 1. Dashboard Collapsible Header
         DashboardHeader(
             year = currentYear,
             month = currentMonth,
@@ -361,8 +369,6 @@ fun DashboardScreen(
                 activeDayForAction = today
                 showActionMenu = true
             },
-            selectedTab = selectedTab,
-            onSelectTab = { selectedTab = it },
             onPrevMonth = {
                 if (currentMonth > 1) {
                     currentMonth--
@@ -423,7 +429,7 @@ fun DashboardScreen(
         ) { page ->
             when (page) {
                 0 -> {
-                    // Cardex View with top action header, edge-to-edge date bars, and bottom summary
+                    // Cardex View with Quick Access, Tabs Bar, Edge-to-Edge Date bars, and bottom summary
                     CardexView(
                         days = daysInCurrentMonth,
                         today = today,
@@ -447,6 +453,8 @@ fun DashboardScreen(
                         yearSwapCount = yearSwaps.size,
                         monthNotesCount = monthNotes.size,
                         yearNotesCount = yearNotes.size,
+                        selectedTab = selectedTab,
+                        onSelectTab = { selectedTab = it },
                         onAddOvertimeToday = {
                             activeDayForAction = today
                             editingOvertime = null
@@ -511,18 +519,78 @@ fun DashboardScreen(
                             editingNote = nt
                             showNoteEditModal = true
                         },
-                        onNavigateToCalendar = onNavigateToCalendar
+                        onNavigateToCalendar = onNavigateToCalendar,
+                        onOpenShiftReports = onNavigateToReports,
+                        onNavigateToTasks = onNavigateToTasks,
+                        onManagePatterns = {
+                            showShiftSelectorModal = true
+                        },
+                        onPerformBackup = onNavigateToSettings
                     )
                 }
                 1 -> {
-                    // Four Shifts Monthly Table
-                    FourShiftsTableView(
-                        days = daysInCurrentMonth,
-                        today = today,
-                        activePattern = activePattern,
-                        allPatterns = allPatterns,
-                        onDayClick = { /* No selection / action on چهارشیفت click */ }
-                    )
+                    // Four Shifts Monthly View with Quick Access and Tabs
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        item(key = "quick_access_fs") {
+                            QuickAccessSection(
+                                onAddLeaveToday = {
+                                    activeDayForAction = today
+                                    editingLeave = null
+                                    isModalDateEditable = true
+                                    showLeaveModal = true
+                                },
+                                onAddOvertimeToday = {
+                                    activeDayForAction = today
+                                    editingOvertime = null
+                                    isModalDateEditable = true
+                                    showOvertimeModal = true
+                                },
+                                onAddRestToday = {
+                                    activeDayForAction = today
+                                    editingRest = null
+                                    isModalDateEditable = true
+                                    showRestModal = true
+                                },
+                                onAddSwapToday = {
+                                    activeDayForAction = today
+                                    editingSwap = null
+                                    isModalDateEditable = true
+                                    showSwapModal = true
+                                },
+                                onAddNoteToday = {
+                                    activeDayForAction = today
+                                    editingNote = null
+                                    isModalDateEditable = true
+                                    showNoteModal = true
+                                },
+                                onOpenShiftReports = onNavigateToReports,
+                                onNavigateToTasks = onNavigateToTasks,
+                                onManagePatterns = {
+                                    showShiftSelectorModal = true
+                                },
+                                onPerformBackup = onNavigateToSettings
+                            )
+                        }
+                        item(key = "tabs_bar_fs") {
+                            CardexTabsBar(
+                                selectedTab = selectedTab,
+                                onSelectTab = { selectedTab = it }
+                            )
+                        }
+                        item(key = "fs_table") {
+                            FourShiftsTableView(
+                                days = daysInCurrentMonth,
+                                today = today,
+                                activePattern = activePattern,
+                                allPatterns = allPatterns,
+                                onDayClick = { day ->
+                                    activeDayForAction = day.date
+                                    isModalDateEditable = false
+                                    showActionMenu = true
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -843,8 +911,6 @@ private fun DashboardHeader(
     onAddNoteToday: () -> Unit,
     onAddSwapToday: () -> Unit,
     onOpenFullDayAction: () -> Unit,
-    selectedTab: Int,
-    onSelectTab: (Int) -> Unit,
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onJumpToDate: () -> Unit,
@@ -858,6 +924,7 @@ private fun DashboardHeader(
 ) {
     val isDark = isAppInDarkTheme()
     val headerBg = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary
+    var isExpanded by remember { mutableStateOf(false) }
 
     Surface(
         color = headerBg,
@@ -868,6 +935,7 @@ private fun DashboardHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
+                .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow))
         ) {
             // ROW 1: Navigation Row (RTL: Right -> Menu, Prev Month; Center -> Date Card; Left -> Next Month, Calendar Jump)
             Row(
@@ -1012,66 +1080,525 @@ private fun DashboardHeader(
                 }
             }
 
-            // ROW 2: Today Smart Status, Tomorrow Forecast & Action Chips
-            TodaySmartStatusHeader(
-                today = today,
-                todayShift = todayShift,
-                tomorrow = tomorrow,
-                tomorrowShift = tomorrowShift,
-                holidayTitle = holidayTitle,
-                isOfficialHoliday = isOfficialHoliday,
-                shiftButtonLabel = shiftButtonLabel,
-                activePattern = activePattern,
-                onQuickShiftSwitch = onQuickShiftSwitch,
-                onAddOvertimeToday = onAddOvertimeToday,
-                onAddLeaveToday = onAddLeaveToday,
-                onAddRestToday = onAddRestToday,
-                onAddNoteToday = onAddNoteToday,
-                onAddSwapToday = onAddSwapToday,
-                onOpenFullDayAction = onOpenFullDayAction,
-                onNavigateToCalendar = onNavigateToCalendar
-            )
-
-            // ROW 3: Tab Navigation Bar ("کاردکس" | "چهارشیفت")
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                val tabTitles = listOf("کاردکس", "چهارشیفت")
-                tabTitles.forEachIndexed { index, title ->
-                    val isSelected = selectedTab == index
-                    Column(
+            // ROW 2: Collapsible Today Smart Status Card
+            if (!isExpanded) {
+                // Collapsed Compact Header Capsule
+                Surface(
+                    onClick = { isExpanded = true },
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.White.copy(alpha = 0.13f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .clickable { onSelectTab(index) }
-                            .padding(top = 6.dp)
-                            .testTag(
-                                when (index) {
-                                    0 -> "tab_cardex"
-                                    else -> "tab_four_shifts"
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Right Side: Today's date + holiday if any
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.18f),
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Today,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
-                            ),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            }
+                            Column {
+                                Text(
+                                    text = "امروز: ${today.dayOfWeekName} ${today.day} ${JalaliDate.MONTH_NAMES[today.month - 1]}",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.5.sp,
+                                    color = Color.White
+                                )
+                                if (holidayTitle != null) {
+                                    Text(
+                                        text = holidayTitle,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isOfficialHoliday) Color(0xFFFCA5A5) else Color(0xFFFDE68A),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                } else {
+                                    Text(
+                                        text = "برای جزئیات بیشتر لمس کنید",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Normal,
+                                        color = Color.White.copy(alpha = 0.75f)
+                                    )
+                                }
+                            }
+                        }
+
+                        // Left Side: Shift Badge + Expand Chevron
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val groupCode = activePattern?.groupCode?.trim() ?: ""
+                            if (groupCode.isNotBlank()) {
+                                Surface(
+                                    color = Color.White.copy(alpha = 0.2f),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = "گروه $groupCode",
+                                        color = Color.White,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+
+                            val shiftColors = when (todayShift.category) {
+                                ShiftCategory.DAY -> Pair(com.example.ui.theme.ShiftDayColorBg, com.example.ui.theme.ShiftDayColorText)
+                                ShiftCategory.REST -> Pair(com.example.ui.theme.ShiftRestColorBg, com.example.ui.theme.ShiftRestColorText)
+                                ShiftCategory.EVENING -> Pair(com.example.ui.theme.ShiftEveningColorBg, com.example.ui.theme.ShiftEveningColorText)
+                                ShiftCategory.NIGHT -> Pair(com.example.ui.theme.ShiftNightColorBg, com.example.ui.theme.ShiftNightColorText)
+                            }
+                            Surface(
+                                color = shiftColors.first,
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, shiftColors.second.copy(alpha = 0.3f))
+                            ) {
+                                Text(
+                                    text = todayShift.title,
+                                    color = shiftColors.second,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = "نمایش جزئیات",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            } else {
+                // Expanded Full Status Header
+                Column {
+                    TodaySmartStatusHeader(
+                        today = today,
+                        todayShift = todayShift,
+                        tomorrow = tomorrow,
+                        tomorrowShift = tomorrowShift,
+                        holidayTitle = holidayTitle,
+                        isOfficialHoliday = isOfficialHoliday,
+                        shiftButtonLabel = shiftButtonLabel,
+                        activePattern = activePattern,
+                        onQuickShiftSwitch = onQuickShiftSwitch,
+                        onAddOvertimeToday = onAddOvertimeToday,
+                        onAddLeaveToday = onAddLeaveToday,
+                        onAddRestToday = onAddRestToday,
+                        onAddNoteToday = onAddNoteToday,
+                        onAddSwapToday = onAddSwapToday,
+                        onOpenFullDayAction = onOpenFullDayAction,
+                        onNavigateToCalendar = onNavigateToCalendar
+                    )
+
+                    // Collapse Bar
+                    Surface(
+                        onClick = { isExpanded = false },
+                        shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
+                        color = Color.Black.copy(alpha = 0.12f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "بستن جزئیات شیفت",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowUp,
+                                contentDescription = "بستن جزئیات",
+                                tint = Color.White.copy(alpha = 0.85f),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Tab Navigation Bar ("کاردکس" | "چهارشیفت")
+ */
+@Composable
+fun CardexTabsBar(
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isAppInDarkTheme()
+    val containerBg = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f) else Color(0xFFF1F5F9)
+    val activeTabBg = if (isDark) MaterialTheme.colorScheme.primary else Color(0xFF0D9488)
+    val activeTabText = Color.White
+    val inactiveTabText = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF64748B)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = containerBg,
+        border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f) else Color(0xFFE2E8F0))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(3.5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val tabTitles = listOf("کاردکس", "چهارشیفت")
+            tabTitles.forEachIndexed { index, title ->
+                val isSelected = selectedTab == index
+                Surface(
+                    onClick = { onSelectTab(index) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(
+                            when (index) {
+                                0 -> "tab_cardex"
+                                else -> "tab_four_shifts"
+                            }
+                        ),
+                    shape = RoundedCornerShape(11.dp),
+                    color = if (isSelected) activeTabBg else Color.Transparent,
+                    shadowElevation = if (isSelected) 1.dp else 0.dp
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(vertical = 8.dp)
                     ) {
                         Text(
                             text = title,
-                            fontSize = if (isSelected) 15.5.sp else 14.5.sp,
+                            fontSize = if (isSelected) 14.5.sp else 13.5.sp,
                             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                            color = if (isSelected) Color(0xFFFDE047) else Color.White.copy(alpha = 0.65f),
+                            color = if (isSelected) activeTabText else inactiveTabText,
                             textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(0.85f)
-                                .height(3.5.dp)
-                                .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                .background(if (isSelected) Color(0xFFF59E0B) else Color.Transparent)
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Quick Access Section for Daily Operations & Tools
+ */
+@Composable
+fun QuickAccessSection(
+    onAddLeaveToday: () -> Unit,
+    onAddOvertimeToday: () -> Unit,
+    onAddRestToday: () -> Unit,
+    onAddSwapToday: () -> Unit,
+    onAddNoteToday: () -> Unit,
+    onOpenShiftReports: () -> Unit,
+    onNavigateToTasks: () -> Unit,
+    onManagePatterns: () -> Unit,
+    onPerformBackup: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isAppInDarkTheme()
+    val cardContainer = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f) else Color(0xFFF8FAFC)
+    val cardBorder = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f) else Color(0xFFE2E8F0)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        // Section Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = if (isDark) MaterialTheme.colorScheme.primaryContainer else Color(0xFFE6FFFA),
+                    modifier = Modifier.size(20.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Apps,
+                            contentDescription = null,
+                            tint = if (isDark) MaterialTheme.colorScheme.primary else Color(0xFF0D9488),
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = "دسترسی سریع و ابزارها",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp,
+                    color = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF0F172A)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        // Subsection 1: Daily Operations
+        Text(
+            text = "عملیات روزانه شیفت",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF64748B),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+
+        // Grid of 5 items
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            QuickAccessCard(
+                title = "ثبت مرخصی",
+                subtitle = "ساعتی و روزانه",
+                icon = Icons.Default.EventBusy,
+                iconBgColor = if (isDark) Color(0xFF3B2012) else Color(0xFFFFF1E8),
+                iconColor = if (isDark) Color(0xFFFB923C) else Color(0xFFC2410C),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onAddLeaveToday,
+                modifier = Modifier.weight(1f)
+            )
+            QuickAccessCard(
+                title = "اضافه‌کاری",
+                subtitle = "محاسبه دقیق ساعت",
+                icon = Icons.Default.MoreTime,
+                iconBgColor = if (isDark) Color(0xFF143823) else Color(0xFFE8FDF0),
+                iconColor = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onAddOvertimeToday,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(5.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            QuickAccessCard(
+                title = "ثبت استراحت",
+                subtitle = "روزهای آف",
+                icon = Icons.Default.Bedtime,
+                iconBgColor = if (isDark) Color(0xFF113835) else Color(0xFFE6FFFA),
+                iconColor = if (isDark) Color(0xFF2DD4BF) else Color(0xFF0F766E),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onAddRestToday,
+                modifier = Modifier.weight(1f)
+            )
+            QuickAccessCard(
+                title = "تعویض شیفت",
+                subtitle = "جابجایی با همکار",
+                icon = Icons.Default.SwapHoriz,
+                iconBgColor = if (isDark) Color(0xFF2C1938) else Color(0xFFF5EDFF),
+                iconColor = if (isDark) Color(0xFFC084FC) else Color(0xFF6B21A8),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onAddSwapToday,
+                modifier = Modifier.weight(1f)
+            )
+            QuickAccessCard(
+                title = "یادداشت",
+                subtitle = "ثبت نکات روز",
+                icon = Icons.Default.EditNote,
+                iconBgColor = if (isDark) Color(0xFF382D12) else Color(0xFFFEF9C3),
+                iconColor = if (isDark) Color(0xFFFACC15) else Color(0xFFB45309),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onAddNoteToday,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Subsection 2: Management Tools
+        Text(
+            text = "ابزارهای مدیریت و کاربردی",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF64748B),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            QuickAccessCard(
+                title = "گزارش کارکرد",
+                subtitle = "محاسبه حقوق و ساعات",
+                icon = Icons.Default.AssignmentTurnedIn,
+                iconBgColor = if (isDark) Color(0xFF1E293B) else Color(0xFFEEF2FF),
+                iconColor = if (isDark) Color(0xFF818CF8) else Color(0xFF4F46E5),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onOpenShiftReports,
+                modifier = Modifier.weight(1f)
+            )
+            QuickAccessCard(
+                title = "مدیریت کارها",
+                subtitle = "تسک‌ها و یادآوری",
+                icon = Icons.Default.CheckCircle,
+                iconBgColor = if (isDark) Color(0xFF0C2A4A) else Color(0xFFE0F2FE),
+                iconColor = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onNavigateToTasks,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(5.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            QuickAccessCard(
+                title = "الگوی شیفت",
+                subtitle = "تغییر گروه و چرخش",
+                icon = Icons.Default.Schedule,
+                iconBgColor = if (isDark) Color(0xFF0E3038) else Color(0xFFECFEFF),
+                iconColor = if (isDark) Color(0xFF22D3EE) else Color(0xFF0891B2),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onManagePatterns,
+                modifier = Modifier.weight(1f)
+            )
+            QuickAccessCard(
+                title = "پشتیبان‌گیری",
+                subtitle = "تنظیمات و داده‌ها",
+                icon = Icons.Default.CloudSync,
+                iconBgColor = if (isDark) Color(0xFF262626) else Color(0xFFF1F5F9),
+                iconColor = if (isDark) Color(0xFFA3A3A3) else Color(0xFF475569),
+                containerColor = cardContainer,
+                borderColor = cardBorder,
+                onClick = onPerformBackup,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickAccessCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconBgColor: Color,
+    iconColor: Color,
+    containerColor: Color,
+    borderColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isAppInDarkTheme()
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(58.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = iconBgColor,
+                modifier = Modifier.size(32.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = iconColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    color = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF1E293B),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(1.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 9.5.sp,
+                    color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f) else Color(0xFF64748B),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -1103,6 +1630,8 @@ private fun CardexView(
     yearSwapCount: Int,
     monthNotesCount: Int,
     yearNotesCount: Int,
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
     onAddOvertimeToday: () -> Unit,
     onAddLeaveToday: () -> Unit,
     onAddRestToday: () -> Unit = {},
@@ -1115,19 +1644,20 @@ private fun CardexView(
     onEditRest: (JalaliDate, RestEntity) -> Unit = { _, _ -> },
     onEditSwap: (JalaliDate, ShiftSwapEntity) -> Unit = { _, _ -> },
     onEditNote: (JalaliDate, NoteEntity) -> Unit = { _, _ -> },
-    onNavigateToCalendar: () -> Unit = {}
+    onNavigateToCalendar: () -> Unit = {},
+    onOpenShiftReports: () -> Unit = {},
+    onNavigateToTasks: () -> Unit = {},
+    onManagePatterns: () -> Unit = {},
+    onPerformBackup: () -> Unit = {}
 ) {
-    val initialIndex = remember(days, today) {
-        val idx = days.indexOfFirst { it.date == today }
-        if (idx != -1) idx else 0
-    }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+    val headerItemsOffset = 2
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = 0)
 
-    // Auto-scroll to today if today is in current month
+    // Auto-scroll to today with header items offset
     LaunchedEffect(days, today) {
         val index = days.indexOfFirst { it.date == today }
         if (index != -1) {
-            listState.scrollToItem(index)
+            listState.scrollToItem(index + headerItemsOffset)
         }
     }
 
@@ -1138,6 +1668,29 @@ private fun CardexView(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 4.dp)
     ) {
+        // Top Item 1: Quick Access Section
+        item(key = "quick_access") {
+            QuickAccessSection(
+                onAddLeaveToday = onAddLeaveToday,
+                onAddOvertimeToday = onAddOvertimeToday,
+                onAddRestToday = onAddRestToday,
+                onAddSwapToday = onAddSwapToday,
+                onAddNoteToday = onAddNoteToday,
+                onOpenShiftReports = onOpenShiftReports,
+                onNavigateToTasks = onNavigateToTasks,
+                onManagePatterns = onManagePatterns,
+                onPerformBackup = onPerformBackup
+            )
+        }
+
+        // Top Item 2: Tabs Bar ("کاردکس" | "چهارشیفت")
+        item(key = "tabs_bar") {
+            CardexTabsBar(
+                selectedTab = selectedTab,
+                onSelectTab = onSelectTab
+            )
+        }
+
         // Middle Items: Full-width Edge-to-Edge Date Bars
         items(days) { dayStatus ->
             val isToday = dayStatus.date == today
