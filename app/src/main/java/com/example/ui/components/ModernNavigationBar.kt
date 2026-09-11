@@ -238,7 +238,7 @@ fun ModernBottomNavigationBar(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = item.title,
-                                fontSize = 10.5.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF475569),
                                 textAlign = TextAlign.Center,
@@ -254,7 +254,7 @@ fun ModernBottomNavigationBar(
                         ) {
                             Text(
                                 text = item.title,
-                                fontSize = 11.sp,
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color(0xFF4F46E5),
                                 textAlign = TextAlign.Center,

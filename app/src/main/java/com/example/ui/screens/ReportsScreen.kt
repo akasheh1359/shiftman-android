@@ -40,35 +40,44 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.AssignmentLate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.NoteAlt
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.QueryBuilder
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.AlertDialog
@@ -693,8 +702,12 @@ fun ReportsScreen(
                 leavesList = leavesList,
                 restList = restList,
                 swapsList = swapsList,
+                notesList = notesList,
+                tasksList = tasksList,
                 shiftReportsList = shiftReportsList,
                 activePattern = activePattern,
+                effectiveMainType = effectiveMainType,
+                effectiveGroup = effectiveGroup,
                 onAddShiftReport = {
                     reportToEdit = null
                     showShiftReportDialog = true
@@ -702,7 +715,8 @@ fun ReportsScreen(
                 onEditShiftReport = { report ->
                     reportToEdit = report
                     showShiftReportDialog = true
-                }
+                },
+                onDeleteShiftReport = onDeleteShiftReport
             )
         }
     }
@@ -2427,93 +2441,516 @@ private fun ShiftLogbookTabContent(
     leavesList: List<LeaveEntity>,
     restList: List<RestEntity>,
     swapsList: List<ShiftSwapEntity>,
+    notesList: List<NoteEntity> = emptyList(),
+    tasksList: List<TaskEntity> = emptyList(),
     shiftReportsList: List<ShiftReportEntity>,
     activePattern: ShiftPattern?,
+    effectiveMainType: MainShiftType,
+    effectiveGroup: ShiftGroup,
     onAddShiftReport: () -> Unit,
-    onEditShiftReport: (ShiftReportEntity) -> Unit
+    onEditShiftReport: (ShiftReportEntity) -> Unit,
+    onDeleteShiftReport: ((Long) -> Unit)? = null
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var reportToDelete by remember { mutableStateOf<ShiftReportEntity?>(null) }
+    var isExportingAll by remember { mutableStateOf(false) }
+    var exportingSingleId by remember { mutableStateOf<Long?>(null) }
+
+    val patternName = activePattern?.shiftName ?: effectiveMainType.title
+
+    // Delete Confirmation Dialog
+    if (reportToDelete != null) {
+        val target = reportToDelete!!
+        AlertDialog(
+            onDismissRequest = { reportToDelete = null },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(28.dp)
+                )
+            },
+            title = {
+                Text(
+                    text = "حذف گزارش شیفت",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "آیا از حذف گزارش شیفت «${target.title.ifBlank { "گزارش شیفت" }}» در تاریخ ${target.date.toPersianDigits()} اطمینان دارید؟ این عملیات غیرقابل بازگشت است.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        target.id?.let { onDeleteShiftReport?.invoke(it) }
+                        reportToDelete = null
+                        Toast.makeText(context, "گزارش شیفت با موفقیت حذف شد.", Toast.LENGTH_SHORT).show()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("حذف گزارش", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { reportToDelete = null }) {
+                    Text("انصراف")
+                }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Shift Logbook Header Button
+        // 1. Shift Logbook Header & Action Card
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Assignment,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "دفترچه ثبت رویداد و حوادث شیفت",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "ثبت گزارش، یادداشت و شرح تحویل شیفت",
+                            text = "ثبت وقایع کاری، تحویل نوبت و مستندسازی حوادث",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                }
 
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Action Buttons Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = onAddShiftReport,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f).height(42.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("ثبت گزارش جدید", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    if (shiftReportsList.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = {
+                                if (isExportingAll) return@OutlinedButton
+                                isExportingAll = true
+                                scope.launch {
+                                    try {
+                                        val file = ReportExportHelper.exportShiftReportsLogbookToPdf(
+                                            context = context,
+                                            reports = shiftReportsList,
+                                            patternName = patternName
+                                        )
+                                        ReportExportHelper.shareFile(
+                                            context = context,
+                                            file = file,
+                                            mimeType = "application/pdf",
+                                            chooserTitle = "اشتراک دفترچه گزارش‌های شیفت"
+                                        )
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "خطا در تولید PDF: ${e.message}", Toast.LENGTH_LONG).show()
+                                    } finally {
+                                        isExportingAll = false
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(42.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
+                        ) {
+                            if (isExportingAll) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.PictureAsPdf,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("خروجی PDF دفترچه", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Shift Reports List Section
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.EventNote,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "گزارش‌های ثبت‌شده",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+            ) {
+                Text(
+                    text = "${shiftReportsList.size}".toPersianDigits() + " گزارش",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+        }
+
+        if (shiftReportsList.isEmpty()) {
+            // Empty State Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AssignmentLate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "هنوز هیچ گزارش شیفتی ثبت نشده است",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "با ثبت گزارش شیفت، وقایع کاری، حوادث، مشخصات همکاران و تحویل نوبت را مستندسازی کرده و نسخه چاپی PDF دریافت کنید.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
                     Button(
                         onClick = onAddShiftReport,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.height(38.dp)
                     ) {
-                        Text("+ ثبت جدید", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("ثبت اولین گزارش شیفت", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
+            }
+        } else {
+            // Reports list cards
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val sortedReports = remember(shiftReportsList) {
+                    shiftReportsList.sortedByDescending { it.date }
+                }
 
-                if (shiftReportsList.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        shiftReportsList.forEach { report ->
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable { onEditShiftReport(report) },
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                sortedReports.forEach { report ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            // Header Row: Title & Date Pill
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = report.title.ifBlank { "گزارش شیفت" },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                     ) {
-                                        Text(
-                                            text = report.title.ifBlank { "گزارش شیفت" },
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold
+                                        Icon(
+                                            imageVector = Icons.Default.CalendarToday,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(12.dp)
                                         )
+                                        Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = report.date.toPersianDigits(),
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     }
-                                    if (report.eventsDescription.isNotBlank()) {
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                }
+                            }
+
+                            // Colleagues / Receiver info
+                            if (report.colleagues.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Group,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "همکاران / تحویل‌گیرنده: ${report.colleagues}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            // Events & Actions description
+                            if (report.eventsDescription.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Text(
+                                            text = "شرح وقایع و اقدامات شیفت:",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
                                         Text(
                                             text = report.eventsDescription,
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
+                                            fontSize = 12.5.sp,
+                                            lineHeight = 19.sp,
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
+                                }
+                            }
+
+                            // Incidents & Issues description (if present)
+                            if (report.incidentsDescription.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Warning,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.size(16.dp).padding(top = 1.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Column {
+                                            Text(
+                                                text = "گزارش حوادث / معایب فنی:",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.error
+                                            )
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = report.incidentsDescription,
+                                                fontSize = 12.sp,
+                                                lineHeight = 18.sp,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            // Action buttons row
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(
+                                        onClick = { onEditShiftReport(report) },
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text("ویرایش", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    }
+
+                                    val isSingleExporting = exportingSingleId == report.id
+                                    TextButton(
+                                        onClick = {
+                                            if (isSingleExporting) return@TextButton
+                                            exportingSingleId = report.id
+                                            scope.launch {
+                                                try {
+                                                    val file = ReportExportHelper.exportSingleShiftReportToPdf(
+                                                        context = context,
+                                                        report = report,
+                                                        patternName = patternName
+                                                    )
+                                                    ReportExportHelper.shareFile(
+                                                        context = context,
+                                                        file = file,
+                                                        mimeType = "application/pdf",
+                                                        chooserTitle = "اشتراک برگه گزارش شیفت"
+                                                    )
+                                                } catch (e: Exception) {
+                                                    Toast.makeText(context, "خطا در تولید PDF: ${e.message}", Toast.LENGTH_LONG).show()
+                                                } finally {
+                                                    exportingSingleId = null
+                                                }
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        if (isSingleExporting) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(14.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Default.PictureAsPdf,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("خروجی PDF", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+
+                                TextButton(
+                                    onClick = { reportToDelete = report },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("حذف", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -2522,21 +2959,36 @@ private fun ShiftLogbookTabContent(
             }
         }
 
-        // Summary of Recorded Overtime & Leaves
+        // 3. Comprehensive Event Statistics Card
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "آمار رویدادهای ثبت‌شده",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Analytics,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "آمار رویدادهای ثبت‌شده",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
 
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Row 1: Overtime & Leaves
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -2564,6 +3016,7 @@ private fun ShiftLogbookTabContent(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+                // Row 2: Rest & Swaps
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -2582,6 +3035,39 @@ private fun ShiftLogbookTabContent(
                         unit = "مورد",
                         color = ShiftNightColor,
                         bgColor = ShiftNightColorBg,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Row 3: Notes, Shift Reports & Tasks
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MetricItemBox(
+                        title = "یادداشت‌ها",
+                        value = notesList.size.toPersianDigits(),
+                        unit = "مورد",
+                        color = MaterialTheme.colorScheme.tertiary,
+                        bgColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricItemBox(
+                        title = "گزارش شیفت",
+                        value = shiftReportsList.size.toPersianDigits(),
+                        unit = "مورد",
+                        color = MaterialTheme.colorScheme.secondary,
+                        bgColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MetricItemBox(
+                        title = "وظایف کاری",
+                        value = tasksList.size.toPersianDigits(),
+                        unit = "مورد",
+                        color = ShiftHolidayColor,
+                        bgColor = ShiftHolidayColorBg,
                         modifier = Modifier.weight(1f)
                     )
                 }

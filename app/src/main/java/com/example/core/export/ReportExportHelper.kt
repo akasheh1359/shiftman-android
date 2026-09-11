@@ -221,6 +221,32 @@ object ReportExportHelper {
         file
     }
 
+    suspend fun exportSingleShiftReportToPdf(
+        context: Context,
+        report: ShiftReportEntity,
+        patternName: String = "الگوی نوبت‌کاری"
+    ): File = withContext(Dispatchers.IO) {
+        val reportsDir = File(context.cacheDir, "reports").apply { if (!exists()) mkdirs() }
+        val file = File(reportsDir, "shift_report_${report.id}_${System.currentTimeMillis()}.pdf")
+        FileOutputStream(file).use { os ->
+            PdfReportGenerator.generateSingleShiftReportPdf(context, report, patternName, os)
+        }
+        file
+    }
+
+    suspend fun exportShiftReportsLogbookToPdf(
+        context: Context,
+        reports: List<ShiftReportEntity>,
+        patternName: String = "الگوی نوبت‌کاری"
+    ): File = withContext(Dispatchers.IO) {
+        val reportsDir = File(context.cacheDir, "reports").apply { if (!exists()) mkdirs() }
+        val file = File(reportsDir, "shift_logbook_${System.currentTimeMillis()}.pdf")
+        FileOutputStream(file).use { os ->
+            PdfReportGenerator.generateShiftReportsLogbookPdf(context, reports, patternName, os)
+        }
+        file
+    }
+
     suspend fun writePdfToUri(context: Context, data: ReportExportData, uri: Uri) = withContext(Dispatchers.IO) {
         context.contentResolver.openOutputStream(uri)?.use { os ->
             PdfReportGenerator.generatePdf(context, data, os)

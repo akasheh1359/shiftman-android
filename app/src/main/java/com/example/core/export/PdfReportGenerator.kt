@@ -711,6 +711,59 @@ object PdfReportGenerator {
         }
 
         // ─────────────────────────────────────────────────────────────────────────────
+        // SECTION 7.5: SHIFT LOGBOOK & REPORTS (If present)
+        // ─────────────────────────────────────────────────────────────────────────────
+        if (data.shiftReports.isNotEmpty()) {
+            ensureSpace(80f)
+            canvas!!.drawText("📋 دفترچه گزارش‌های ثبت‌شده شیفت", PAGE_WIDTH - MARGIN_X, currentY + 12f, sectionTitlePaint)
+            currentY += 20f
+
+            val repColWidths = floatArrayOf(35f, 75f, 100f, 110f, 219f)
+            val repHeaders = arrayOf("ردیف", "تاریخ", "عنوان گزارش", "همکاران / شیفت", "شرح وقایع و اقدامات")
+
+            val hHeight = 20f
+            var curX = PAGE_WIDTH - MARGIN_X
+            for (c in repColWidths.indices) {
+                val w = repColWidths[c]
+                val r = RectF(curX - w, currentY, curX, currentY + hHeight)
+                canvas!!.drawRect(r, tableHeaderBgPaint)
+                canvas!!.drawRect(r, cardBorderPaint)
+                canvas!!.drawText(repHeaders[c], curX - (w / 2f), currentY + 13.5f, tableHeaderTextPaint)
+                curX -= w
+            }
+            currentY += hHeight
+
+            var counter = 1
+            for (report in data.shiftReports) {
+                ensureSpace(rowHeight + 4f)
+                val bg = if (counter % 2 == 0) tableRowEvenPaint else tableRowOddPaint
+                val rRow = RectF(MARGIN_X, currentY, PAGE_WIDTH - MARGIN_X, currentY + rowHeight)
+                canvas!!.drawRect(rRow, bg)
+
+                curX = PAGE_WIDTH - MARGIN_X
+                for (c in repColWidths.indices) {
+                    val w = repColWidths[c]
+                    val cellR = RectF(curX - w, currentY, curX, currentY + rowHeight)
+                    canvas!!.drawRect(cellR, cardBorderPaint)
+
+                    val text = when (c) {
+                        0 -> counter.toPersianDigits()
+                        1 -> report.date.toPersianDigits()
+                        2 -> report.title.ifBlank { "گزارش شیفت" }
+                        3 -> if (report.colleagues.isNotBlank()) report.colleagues else "—"
+                        4 -> if (report.eventsDescription.isNotBlank()) report.eventsDescription else "—"
+                        else -> ""
+                    }
+                    canvas!!.drawText(text, curX - (w / 2f), currentY + 13.5f, tableCellTextPaint)
+                    curX -= w
+                }
+                currentY += rowHeight
+                counter++
+            }
+            currentY += 16f
+        }
+
+        // ─────────────────────────────────────────────────────────────────────────────
         // SECTION 8: FINAL SUMMARY & APPROVAL BOX
         // ─────────────────────────────────────────────────────────────────────────────
         ensureSpace(120f)
@@ -748,6 +801,365 @@ object PdfReportGenerator {
         finishPage()
 
         // Write document to stream
+        document.writeTo(outputStream)
+        document.close()
+    }
+
+    /**
+     * Generates a dedicated single Shift Report document as an official printable A4 sheet.
+     */
+    fun generateSingleShiftReportPdf(
+        context: Context,
+        report: com.example.data.local.entities.ShiftReportEntity,
+        patternName: String,
+        outputStream: OutputStream
+    ) {
+        val yekanTypeface = try {
+            ResourcesCompat.getFont(context, R.font.yekan) ?: Typeface.DEFAULT
+        } catch (e: Exception) {
+            Typeface.DEFAULT
+        }
+        val yekanBoldTypeface = Typeface.create(yekanTypeface, Typeface.BOLD)
+
+        val document = PdfDocument()
+        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
+        val page = document.startPage(pageInfo)
+        val canvas = page.canvas
+
+        // Header Paints
+        val headerBgPaint = Paint().apply {
+            color = Color.rgb(15, 23, 42) // Slate 900
+            isAntiAlias = true
+        }
+        val titlePaint = Paint().apply {
+            color = Color.WHITE
+            typeface = yekanBoldTypeface
+            textSize = 15f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        val subTitlePaint = Paint().apply {
+            color = Color.rgb(226, 232, 240)
+            typeface = yekanTypeface
+            textSize = 9.5f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        val cardBgPaint = Paint().apply {
+            color = Color.rgb(248, 250, 252)
+            isAntiAlias = true
+        }
+        val cardBorderPaint = Paint().apply {
+            color = Color.rgb(226, 232, 240)
+            style = Paint.Style.STROKE
+            strokeWidth = 1f
+            isAntiAlias = true
+        }
+        val labelPaint = Paint().apply {
+            color = Color.rgb(100, 116, 139)
+            typeface = yekanTypeface
+            textSize = 9.5f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        val valuePaint = Paint().apply {
+            color = Color.rgb(15, 23, 42)
+            typeface = yekanBoldTypeface
+            textSize = 10.5f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        val textPaint = TextPaint().apply {
+            color = Color.rgb(30, 41, 59)
+            typeface = yekanTypeface
+            textSize = 10f
+            isAntiAlias = true
+        }
+
+        // Header Background
+        val headerRect = RectF(MARGIN_X, MARGIN_X, PAGE_WIDTH - MARGIN_X, MARGIN_X + 60f)
+        canvas.drawRoundRect(headerRect, 10f, 10f, headerBgPaint)
+        canvas.drawText("برگه رسمی گزارش و رویدادهای شیفت کاری", PAGE_WIDTH - MARGIN_X - 16f, MARGIN_X + 25f, titlePaint)
+        canvas.drawText("اپلیکیشن نوبت‌کاری شیفت من • الگوی کاری: $patternName", PAGE_WIDTH - MARGIN_X - 16f, MARGIN_X + 44f, subTitlePaint)
+
+        var curY = MARGIN_X + 75f
+
+        // Info Card (Date, Title, Colleagues)
+        val infoCardH = 75f
+        val infoRect = RectF(MARGIN_X, curY, PAGE_WIDTH - MARGIN_X, curY + infoCardH)
+        canvas.drawRoundRect(infoRect, 8f, 8f, cardBgPaint)
+        canvas.drawRoundRect(infoRect, 8f, 8f, cardBorderPaint)
+
+        // Row 1: Title & Date
+        canvas.drawText("عنوان گزارش:", PAGE_WIDTH - MARGIN_X - 14f, curY + 20f, labelPaint)
+        canvas.drawText(report.title.ifBlank { "گزارش شیفت" }, PAGE_WIDTH - MARGIN_X - 80f, curY + 20f, valuePaint)
+
+        canvas.drawText("تاریخ شیفت:", PAGE_WIDTH - MARGIN_X - 300f, curY + 20f, labelPaint)
+        canvas.drawText(report.date.toPersianDigits(), PAGE_WIDTH - MARGIN_X - 365f, curY + 20f, valuePaint)
+
+        // Row 2: Colleagues
+        canvas.drawText("همکاران / تحویل‌گیرنده:", PAGE_WIDTH - MARGIN_X - 14f, curY + 48f, labelPaint)
+        val collText = if (report.colleagues.isNotBlank()) report.colleagues else "ثبت نشده"
+        canvas.drawText(collText, PAGE_WIDTH - MARGIN_X - 120f, curY + 48f, valuePaint)
+
+        curY += infoCardH + 15f
+
+        // Events & Actions Card
+        val eventsTitlePaint = Paint().apply {
+            color = Color.rgb(15, 23, 42)
+            typeface = yekanBoldTypeface
+            textSize = 11.5f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        canvas.drawText("📝 شرح وقایع، وظایف و اقدامات شیفت:", PAGE_WIDTH - MARGIN_X, curY + 12f, eventsTitlePaint)
+        curY += 20f
+
+        val eventsText = if (report.eventsDescription.isNotBlank()) report.eventsDescription else "موردی ثبت نشده است."
+        val eventsLayout = StaticLayout.Builder.obtain(eventsText, 0, eventsText.length, textPaint, PRINTABLE_WIDTH.toInt() - 28)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setLineSpacing(3f, 1.15f)
+            .build()
+
+        val eventsBoxH = (eventsLayout.height + 24f).coerceAtLeast(80f)
+        val eventsRect = RectF(MARGIN_X, curY, PAGE_WIDTH - MARGIN_X, curY + eventsBoxH)
+        canvas.drawRoundRect(eventsRect, 8f, 8f, cardBgPaint)
+        canvas.drawRoundRect(eventsRect, 8f, 8f, cardBorderPaint)
+
+        canvas.save()
+        canvas.translate(MARGIN_X + 14f, curY + 12f)
+        eventsLayout.draw(canvas)
+        canvas.restore()
+
+        curY += eventsBoxH + 15f
+
+        // Incidents Card (if present or empty box)
+        if (report.incidentsDescription.isNotBlank()) {
+            val incidentTitlePaint = Paint().apply {
+                color = Color.rgb(185, 28, 28)
+                typeface = yekanBoldTypeface
+                textSize = 11.5f
+                textAlign = Paint.Align.RIGHT
+                isAntiAlias = true
+            }
+            canvas.drawText("⚠️ گزارش حوادث، خرابی یا معایب:", PAGE_WIDTH - MARGIN_X, curY + 12f, incidentTitlePaint)
+            curY += 20f
+
+            val incPaint = TextPaint().apply {
+                color = Color.rgb(153, 27, 27)
+                typeface = yekanTypeface
+                textSize = 10f
+                isAntiAlias = true
+            }
+            val incLayout = StaticLayout.Builder.obtain(report.incidentsDescription, 0, report.incidentsDescription.length, incPaint, PRINTABLE_WIDTH.toInt() - 28)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setLineSpacing(3f, 1.15f)
+                .build()
+
+            val incBoxH = (incLayout.height + 24f).coerceAtLeast(60f)
+            val incBgPaint = Paint().apply {
+                color = Color.rgb(254, 242, 242) // Light Red
+                isAntiAlias = true
+            }
+            val incBorderPaint = Paint().apply {
+                color = Color.rgb(254, 202, 202)
+                style = Paint.Style.STROKE
+                strokeWidth = 1f
+                isAntiAlias = true
+            }
+            val incRect = RectF(MARGIN_X, curY, PAGE_WIDTH - MARGIN_X, curY + incBoxH)
+            canvas.drawRoundRect(incRect, 8f, 8f, incBgPaint)
+            canvas.drawRoundRect(incRect, 8f, 8f, incBorderPaint)
+
+            canvas.save()
+            canvas.translate(MARGIN_X + 14f, curY + 12f)
+            incLayout.draw(canvas)
+            canvas.restore()
+
+            curY += incBoxH + 20f
+        }
+
+        // Signatures Box at bottom
+        val sigCardH = 80f
+        val sigCardY = PAGE_HEIGHT - MARGIN_X - sigCardH
+        val sigRect = RectF(MARGIN_X, sigCardY, PAGE_WIDTH - MARGIN_X, sigCardY + sigCardH)
+        canvas.drawRoundRect(sigRect, 8f, 8f, cardBgPaint)
+        canvas.drawRoundRect(sigRect, 8f, 8f, cardBorderPaint)
+
+        val sigLinePaint = Paint().apply {
+            color = Color.rgb(148, 163, 184)
+            strokeWidth = 1f
+            pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f)
+            isAntiAlias = true
+        }
+
+        // Right signature: Submitter
+        canvas.drawLine(PAGE_WIDTH - MARGIN_X - 180f, sigCardY + 45f, PAGE_WIDTH - MARGIN_X - 20f, sigCardY + 45f, sigLinePaint)
+        labelPaint.textAlign = Paint.Align.CENTER
+        canvas.drawText("امضای تحویل‌دهنده شیفت", PAGE_WIDTH - MARGIN_X - 100f, sigCardY + 58f, labelPaint)
+
+        // Left signature: Receiver
+        canvas.drawLine(MARGIN_X + 20f, sigCardY + 45f, MARGIN_X + 180f, sigCardY + 45f, sigLinePaint)
+        canvas.drawText("امضای تحویل‌گیرنده / سرپرست", MARGIN_X + 100f, sigCardY + 58f, labelPaint)
+
+        document.finishPage(page)
+        document.writeTo(outputStream)
+        document.close()
+    }
+
+    /**
+     * Generates a complete Shift Reports Logbook booklet containing all recorded reports.
+     */
+    fun generateShiftReportsLogbookPdf(
+        context: Context,
+        reports: List<com.example.data.local.entities.ShiftReportEntity>,
+        patternName: String,
+        outputStream: OutputStream
+    ) {
+        val yekanTypeface = try {
+            ResourcesCompat.getFont(context, R.font.yekan) ?: Typeface.DEFAULT
+        } catch (e: Exception) {
+            Typeface.DEFAULT
+        }
+        val yekanBoldTypeface = Typeface.create(yekanTypeface, Typeface.BOLD)
+
+        val document = PdfDocument()
+        var pageNumber = 1
+        var currentPage: PdfDocument.Page? = null
+        var canvas: Canvas? = null
+        var currentY = MARGIN_X
+
+        fun finishCurrentPage() {
+            currentPage?.let { document.finishPage(it) }
+            currentPage = null
+            canvas = null
+        }
+
+        fun startNewPage() {
+            finishCurrentPage()
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
+            currentPage = document.startPage(pageInfo)
+            canvas = currentPage!!.canvas
+            currentY = MARGIN_X
+
+            // Header bar
+            val headerBg = Paint().apply {
+                color = Color.rgb(15, 23, 42)
+                isAntiAlias = true
+            }
+            val r = RectF(MARGIN_X, currentY, PAGE_WIDTH - MARGIN_X, currentY + 42f)
+            canvas!!.drawRoundRect(r, 8f, 8f, headerBg)
+
+            val tPaint = Paint().apply {
+                color = Color.WHITE
+                typeface = yekanBoldTypeface
+                textSize = 13f
+                textAlign = Paint.Align.RIGHT
+                isAntiAlias = true
+            }
+            canvas!!.drawText("دفترچه جامع گزارش‌ها و رویدادهای شیفت کاری", PAGE_WIDTH - MARGIN_X - 14f, currentY + 24f, tPaint)
+
+            val pPaint = Paint().apply {
+                color = Color.rgb(203, 213, 225)
+                typeface = yekanTypeface
+                textSize = 9f
+                textAlign = Paint.Align.LEFT
+                isAntiAlias = true
+            }
+            canvas!!.drawText("صفحه ${pageNumber.toPersianDigits()}", MARGIN_X + 14f, currentY + 24f, pPaint)
+
+            currentY += 56f
+            pageNumber++
+        }
+
+        fun ensureSpace(needed: Float) {
+            if (canvas == null || currentY + needed > BOTTOM_LIMIT) {
+                startNewPage()
+            }
+        }
+
+        val cardBgPaint = Paint().apply {
+            color = Color.rgb(248, 250, 252)
+            isAntiAlias = true
+        }
+        val cardBorderPaint = Paint().apply {
+            color = Color.rgb(226, 232, 240)
+            style = Paint.Style.STROKE
+            strokeWidth = 1f
+            isAntiAlias = true
+        }
+        val reportTitlePaint = Paint().apply {
+            color = Color.rgb(15, 23, 42)
+            typeface = yekanBoldTypeface
+            textSize = 11.5f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        val metaPaint = Paint().apply {
+            color = Color.rgb(100, 116, 139)
+            typeface = yekanTypeface
+            textSize = 9.5f
+            textAlign = Paint.Align.RIGHT
+            isAntiAlias = true
+        }
+        val textPaint = TextPaint().apply {
+            color = Color.rgb(30, 41, 59)
+            typeface = yekanTypeface
+            textSize = 9.5f
+            isAntiAlias = true
+        }
+
+        startNewPage()
+
+        val sortedReports = reports.sortedByDescending { it.date }
+        for ((idx, report) in sortedReports.withIndex()) {
+            val eventsText = if (report.eventsDescription.isNotBlank()) report.eventsDescription else "بدون شرح وقایع"
+            val eventsLayout = StaticLayout.Builder.obtain(eventsText, 0, eventsText.length, textPaint, PRINTABLE_WIDTH.toInt() - 24)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setLineSpacing(2f, 1.1f)
+                .build()
+
+            val estimatedHeight = 50f + eventsLayout.height + (if (report.incidentsDescription.isNotBlank()) 45f else 0f) + 12f
+            ensureSpace(estimatedHeight)
+
+            val boxRect = RectF(MARGIN_X, currentY, PAGE_WIDTH - MARGIN_X, currentY + estimatedHeight)
+            canvas!!.drawRoundRect(boxRect, 8f, 8f, cardBgPaint)
+            canvas!!.drawRoundRect(boxRect, 8f, 8f, cardBorderPaint)
+
+            // Title & Index & Date
+            val numStr = (idx + 1).toPersianDigits()
+            val headerText = "$numStr. ${report.title.ifBlank { "گزارش شیفت" }} • تاریخ: ${report.date.toPersianDigits()}"
+            canvas!!.drawText(headerText, PAGE_WIDTH - MARGIN_X - 12f, currentY + 18f, reportTitlePaint)
+
+            if (report.colleagues.isNotBlank()) {
+                canvas!!.drawText("همکاران: ${report.colleagues}", PAGE_WIDTH - MARGIN_X - 12f, currentY + 34f, metaPaint)
+            }
+
+            var innerY = currentY + (if (report.colleagues.isNotBlank()) 42f else 28f)
+            canvas!!.save()
+            canvas!!.translate(MARGIN_X + 12f, innerY)
+            eventsLayout.draw(canvas!!)
+            canvas!!.restore()
+
+            innerY += eventsLayout.height + 6f
+            if (report.incidentsDescription.isNotBlank()) {
+                val incPaint = Paint().apply {
+                    color = Color.rgb(185, 28, 28)
+                    typeface = yekanTypeface
+                    textSize = 9f
+                    textAlign = Paint.Align.RIGHT
+                    isAntiAlias = true
+                }
+                canvas!!.drawText("⚠️ حوادث/معایب: ${report.incidentsDescription}", PAGE_WIDTH - MARGIN_X - 12f, innerY + 12f, incPaint)
+            }
+
+            currentY += estimatedHeight + 10f
+        }
+
+        finishCurrentPage()
         document.writeTo(outputStream)
         document.close()
     }
