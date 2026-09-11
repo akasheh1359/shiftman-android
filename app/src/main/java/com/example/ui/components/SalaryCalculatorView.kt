@@ -87,6 +87,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.isAppInDarkTheme
 import com.example.core.calendar.JalaliDate
 import com.example.core.calendar.toPersianDigits
 import com.example.core.export.SalaryPdfExportHelper
@@ -859,10 +860,11 @@ fun SalaryCalculatorCardView(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Final Net Payable Highlight Box
+                    val isDark = isAppInDarkTheme()
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF10B981).copy(alpha = 0.12f),
-                        border = BorderStroke(1.5.dp, Color(0xFF10B981)),
+                        color = if (isDark) Color(0xFF10B981).copy(alpha = 0.18f) else Color(0xFF10B981).copy(alpha = 0.12f),
+                        border = BorderStroke(1.5.dp, if (isDark) MaterialTheme.colorScheme.primary else Color(0xFF10B981)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -875,14 +877,14 @@ fun SalaryCalculatorCardView(
                                 text = "حقوق خالص قابل دریافت",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF047857)
+                                color = if (isDark) Color(0xFF6EE7B7) else Color(0xFF047857)
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = SalaryFormatter.formatToman(currentResult.netSalary),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Black,
-                                color = Color(0xFF047857),
+                                color = if (isDark) Color(0xFF6EE7B7) else Color(0xFF047857),
                                 maxLines = 1,
                                 softWrap = false
                             )

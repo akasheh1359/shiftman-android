@@ -464,7 +464,6 @@ private fun KeypadDigitButton(
             text = digit,
             fontSize = 30.sp,
             fontWeight = FontWeight.SemiBold,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
             color = textPrimary,
             textAlign = TextAlign.Center
         )

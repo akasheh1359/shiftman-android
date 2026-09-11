@@ -42,9 +42,9 @@ class ThemePreferences(context: Context) {
 
     private val _appFont = MutableStateFlow(
         try {
-            AppFont.valueOf(prefs.getString(KEY_APP_FONT, AppFont.VAZIRMATN.name) ?: AppFont.VAZIRMATN.name)
+            AppFont.valueOf(prefs.getString(KEY_APP_FONT, AppFont.YEKAN.name) ?: AppFont.YEKAN.name)
         } catch (e: Exception) {
-            AppFont.VAZIRMATN
+            AppFont.YEKAN
         }
     )
     val appFont: StateFlow<AppFont> = _appFont.asStateFlow()

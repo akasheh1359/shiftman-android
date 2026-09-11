@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.isAppInDarkTheme
 import com.example.core.calendar.Holidays
 import com.example.core.calendar.JalaliDate
 import com.example.core.calendar.toPersianDigits
@@ -196,8 +197,10 @@ fun CalculatorScreen(
         // =========================================================================
         // Full-width Header covering status bar (Matching ShiftsScreen style)
         // =========================================================================
+        val isDark = isAppInDarkTheme()
         Surface(
-            color = MaterialTheme.colorScheme.primary,
+            color = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary,
+            border = if (isDark) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -213,33 +216,38 @@ fun CalculatorScreen(
                         text = "محاسبه‌گر هوشمند شیفت",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = getShiftTypeDisplayName(effectiveType, effectiveGroup),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.88f)
+                        color = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color.White.copy(alpha = 0.88f)
                     )
                 }
 
                 OutlinedButton(
                     onClick = onNavigateToShifts,
                     shape = CircleShape,
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.8f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                    border = BorderStroke(1.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant else Color.White.copy(alpha = 0.8f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isDark) MaterialTheme.colorScheme.primary else Color.White),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     modifier = Modifier.height(36.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (isDark) MaterialTheme.colorScheme.primary else Color.White,
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("تغییر شیفت", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(
+                        text = "تغییر شیفت",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isDark) MaterialTheme.colorScheme.onSurface else Color.White
+                    )
                 }
             }
         }

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.ui.theme.isAppInDarkTheme
 import com.example.core.shift.GenericPresetType
 import com.example.core.shift.ShiftGroup
 
@@ -86,9 +87,10 @@ fun WelcomeShiftDialog(
     }
     var selectedGroup by remember { mutableStateOf("A") }
 
-    val lightGreenPrimary = Color(0xFF10B981)
-    val lightGreenContainer = Color(0xFFECFDF5)
-    val darkGreenText = Color(0xFF047857)
+    val isDark = isAppInDarkTheme()
+    val lightGreenPrimary = if (isDark) MaterialTheme.colorScheme.primary else Color(0xFF10B981)
+    val lightGreenContainer = if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color(0xFFECFDF5)
+    val darkGreenText = if (isDark) MaterialTheme.colorScheme.primary else Color(0xFF047857)
 
     Dialog(
         onDismissRequest = {
@@ -318,7 +320,7 @@ fun WelcomeShiftDialog(
                                                             shape = RoundedCornerShape(8.dp),
                                                             colors = FilterChipDefaults.filterChipColors(
                                                                 selectedContainerColor = lightGreenPrimary,
-                                                                selectedLabelColor = Color.White
+                                                                selectedLabelColor = if (isDark) MaterialTheme.colorScheme.onPrimary else Color.White
                                                             ),
                                                             modifier = Modifier.weight(1f)
                                                         )
@@ -356,9 +358,9 @@ fun WelcomeShiftDialog(
                                         .weight(1f)
                                         .height(46.dp),
                                     shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(1.2.dp, lightGreenPrimary.copy(alpha = 0.5f)),
+                                    border = BorderStroke(1.2.dp, (if (isDark) MaterialTheme.colorScheme.outlineVariant else lightGreenPrimary).copy(alpha = if (isDark) 0.6f else 0.5f)),
                                     colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                                        contentColor = darkGreenText
+                                        contentColor = if (isDark) MaterialTheme.colorScheme.onSurface else darkGreenText
                                     )
                                 ) {
                                     Text(
@@ -382,14 +384,14 @@ fun WelcomeShiftDialog(
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = lightGreenPrimary,
-                                    contentColor = Color.White
+                                    contentColor = if (isDark) MaterialTheme.colorScheme.onPrimary else Color.White
                                 )
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
-                                    tint = Color.White
+                                    tint = if (isDark) MaterialTheme.colorScheme.onPrimary else Color.White
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -408,8 +410,8 @@ fun WelcomeShiftDialog(
                         Surface(
                             onClick = onCreateCustomPattern,
                             shape = RoundedCornerShape(14.dp),
-                            color = lightGreenContainer,
-                            border = BorderStroke(1.2.dp, lightGreenPrimary),
+                            color = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f) else lightGreenContainer,
+                            border = BorderStroke(1.2.dp, if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f) else lightGreenPrimary),
                             shadowElevation = 1.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -433,7 +435,7 @@ fun WelcomeShiftDialog(
                                         Icon(
                                             imageVector = Icons.Default.Add,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = if (isDark) MaterialTheme.colorScheme.onPrimary else Color.White,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }

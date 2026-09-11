@@ -960,9 +960,11 @@ private fun MetricItemBox(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = value,
-                    fontSize = 19.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = color
+                    color = color,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 Text(
@@ -970,7 +972,9 @@ private fun MetricItemBox(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 2.dp)
+                    modifier = Modifier.padding(bottom = 2.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -1433,13 +1437,18 @@ private fun TimelineDayItem(item: DayShiftStatus) {
         ShiftCategory.REST -> Triple(ShiftRestColorBg, ShiftRestColor, "استراحت")
     }
 
+    val isDark = isAppInDarkTheme()
+    val effectiveBg = if (isDark) badgeColor.copy(alpha = 0.18f) else badgeBg
+    val effectiveBorder = if (isDark) {
+        if (item.isOfficialHoliday) ShiftHolidayColor.copy(alpha = 0.5f) else badgeColor.copy(alpha = 0.35f)
+    } else {
+        if (item.isOfficialHoliday) ShiftHolidayColor.copy(alpha = 0.4f) else badgeColor.copy(alpha = 0.25f)
+    }
+
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = badgeBg,
-        border = BorderStroke(
-            1.dp,
-            if (item.isOfficialHoliday) ShiftHolidayColor.copy(alpha = 0.4f) else badgeColor.copy(alpha = 0.25f)
-        ),
+        color = effectiveBg,
+        border = BorderStroke(1.dp, effectiveBorder),
         modifier = Modifier.width(92.dp)
     ) {
         Column(
@@ -1588,12 +1597,15 @@ private fun MonthlyReportCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
+                val isDark = isAppInDarkTheme()
+                val trackBg = if (isDark) ShiftRestColor.copy(alpha = 0.22f) else ShiftRestColorBg
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(ShiftRestColorBg)
+                        .background(trackBg)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1775,10 +1787,14 @@ private fun NearestShiftCard(
         ShiftCategory.REST -> Triple(ShiftRestColorBg, ShiftRestColor, "استراحت")
     }
 
+    val isDark = isAppInDarkTheme()
+    val effectiveBg = if (isDark) badgeColor.copy(alpha = 0.18f) else badgeBg
+    val effectiveBorder = if (isDark) badgeColor.copy(alpha = 0.35f) else badgeColor.copy(alpha = 0.35f)
+
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = badgeBg,
-        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f)),
+        color = effectiveBg,
+        border = BorderStroke(1.dp, effectiveBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -2036,9 +2052,12 @@ private fun AnnualReportCard(
                     }
                 }
 
+                val isDark = isAppInDarkTheme()
+                val restSurfaceBg = if (isDark) ShiftRestColor.copy(alpha = 0.18f) else ShiftRestColorBg
+
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = ShiftRestColorBg,
+                    color = restSurfaceBg,
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(

@@ -272,14 +272,16 @@ fun FourShiftsTableView(
                             ) {
                                 Text(
                                     text = dayStatus.date.dayOfWeekName,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isDark) {
                                         if (isToday) Color(0xFFFDE68A) else if (dayStatus.isOfficialHoliday) Color(0xFFFB7185) else MaterialTheme.colorScheme.onSurfaceVariant
                                     } else {
                                         if (isToday) Color(0xFF92400E) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else Color(0xFF334155)
                                     },
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                                 if (isToday) {
                                     Spacer(modifier = Modifier.width(3.dp))
@@ -346,11 +348,12 @@ private fun ShiftGroupCell(
     ) {
         Text(
             text = shiftType.title,
-            fontSize = 11.5.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.ExtraBold,
             color = textColor,
             textAlign = TextAlign.Center,
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

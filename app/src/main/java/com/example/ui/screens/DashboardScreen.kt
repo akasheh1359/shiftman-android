@@ -1185,7 +1185,9 @@ private fun CardexView(
                                 text = "${dayStatus.date.dayOfWeekName} ${dayStatus.date.day.toPersianDigits()} ${JalaliDate.MONTH_NAMES[dayStatus.date.month - 1]}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 15.sp,
+                                fontSize = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 color = if (isToday) (if (isDark) Color(0xFFFDE047) else Color(0xFF92400E)) else if (dayStatus.isOfficialHoliday) ShiftHolidayColor else if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF334155)
                             )
                             if (isToday) {

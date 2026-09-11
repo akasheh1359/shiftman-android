@@ -147,7 +147,7 @@ fun SettingsScreen(
     onRenameActivePattern: (Long, String) -> Unit = { _, _ -> },
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     themeStyle: AppThemeStyle = AppThemeStyle.CLASSIC,
-    appFont: AppFont = AppFont.VAZIRMATN,
+    appFont: AppFont = AppFont.YEKAN,
     fontSizeOption: FontSizeOption = FontSizeOption.MEDIUM,
     isShiftReminderEnabled: Boolean = true,
     shiftLeadTime: ShiftReminderLeadTime = ShiftReminderLeadTime.MINUTES_60,

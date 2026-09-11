@@ -18,7 +18,7 @@ fun isAppInDarkTheme(): Boolean {
 fun MyShiftTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     themeStyle: AppThemeStyle = AppThemeStyle.CLASSIC,
-    appFont: AppFont = AppFont.VAZIRMATN,
+    appFont: AppFont = AppFont.YEKAN,
     fontSizeOption: FontSizeOption = FontSizeOption.MEDIUM,
     darkTheme: Boolean = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
