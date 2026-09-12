@@ -2522,8 +2522,8 @@ private fun SettingsGridCard(
             ) {
                 Text(
                     text = title,
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     softWrap = false,
@@ -2531,8 +2531,8 @@ private fun SettingsGridCard(
                 )
                 Text(
                     text = subtitle,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,

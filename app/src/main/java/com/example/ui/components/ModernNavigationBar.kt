@@ -238,9 +238,9 @@ fun ModernBottomNavigationBar(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = item.title,
-                                fontSize = 11.sp,
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF475569),
+                                color = Color(0xFF1E293B),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -254,9 +254,9 @@ fun ModernBottomNavigationBar(
                         ) {
                             Text(
                                 text = item.title,
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color(0xFF4F46E5),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color(0xFF4338CA),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis

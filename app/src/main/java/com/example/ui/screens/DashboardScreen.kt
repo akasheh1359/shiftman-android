@@ -407,7 +407,53 @@ fun DashboardScreen(
             EmptyShiftStateBanner(onAddNewShift = onNavigateToShiftBuilder)
         }
 
-        // 2. Tab Content with Swipe Support (HorizontalPager)
+        // 2. Fixed Quick Access Section (Stays fixed below Header)
+        QuickAccessSection(
+            onAddLeaveToday = {
+                activeDayForAction = today
+                editingLeave = null
+                isModalDateEditable = true
+                showLeaveModal = true
+            },
+            onAddOvertimeToday = {
+                activeDayForAction = today
+                editingOvertime = null
+                isModalDateEditable = true
+                showOvertimeModal = true
+            },
+            onAddRestToday = {
+                activeDayForAction = today
+                editingRest = null
+                isModalDateEditable = true
+                showRestModal = true
+            },
+            onAddSwapToday = {
+                activeDayForAction = today
+                editingSwap = null
+                isModalDateEditable = true
+                showSwapModal = true
+            },
+            onAddNoteToday = {
+                activeDayForAction = today
+                editingNote = null
+                isModalDateEditable = true
+                showNoteModal = true
+            },
+            onOpenShiftReports = onNavigateToReports,
+            onNavigateToTasks = onNavigateToTasks,
+            onManagePatterns = {
+                showShiftSelectorModal = true
+            },
+            onPerformBackup = onNavigateToSettings
+        )
+
+        // 3. Fixed Tabs Bar ("کاردکس" | "چهارشیفت")
+        CardexTabsBar(
+            selectedTab = selectedTab,
+            onSelectTab = { selectedTab = it }
+        )
+
+        // 4. Tab Content with Swipe Support (HorizontalPager)
         val pagerState = rememberPagerState(initialPage = 0) { 2 }
         val coroutineScope = rememberCoroutineScope()
 
@@ -430,7 +476,7 @@ fun DashboardScreen(
         ) { page ->
             when (page) {
                 0 -> {
-                    // Cardex View with Quick Access, Tabs Bar, Edge-to-Edge Date bars, and bottom summary
+                    // Cardex View with Edge-to-Edge Date bars and bottom summary
                     CardexView(
                         days = daysInCurrentMonth,
                         today = today,
@@ -530,63 +576,19 @@ fun DashboardScreen(
                     )
                 }
                 1 -> {
-                    // Four Shifts Monthly View with Quick Access, Tabs, and Table
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        QuickAccessSection(
-                            onAddLeaveToday = {
-                                activeDayForAction = today
-                                editingLeave = null
-                                isModalDateEditable = true
-                                showLeaveModal = true
-                            },
-                            onAddOvertimeToday = {
-                                activeDayForAction = today
-                                editingOvertime = null
-                                isModalDateEditable = true
-                                showOvertimeModal = true
-                            },
-                            onAddRestToday = {
-                                activeDayForAction = today
-                                editingRest = null
-                                isModalDateEditable = true
-                                showRestModal = true
-                            },
-                            onAddSwapToday = {
-                                activeDayForAction = today
-                                editingSwap = null
-                                isModalDateEditable = true
-                                showSwapModal = true
-                            },
-                            onAddNoteToday = {
-                                activeDayForAction = today
-                                editingNote = null
-                                isModalDateEditable = true
-                                showNoteModal = true
-                            },
-                            onOpenShiftReports = onNavigateToReports,
-                            onNavigateToTasks = onNavigateToTasks,
-                            onManagePatterns = {
-                                showShiftSelectorModal = true
-                            },
-                            onPerformBackup = onNavigateToSettings
-                        )
-                        CardexTabsBar(
-                            selectedTab = selectedTab,
-                            onSelectTab = { selectedTab = it }
-                        )
-                        FourShiftsTableView(
-                            days = daysInCurrentMonth,
-                            today = today,
-                            activePattern = activePattern,
-                            allPatterns = allPatterns,
-                            onDayClick = { day ->
-                                activeDayForAction = day.date
-                                isModalDateEditable = false
-                                showActionMenu = true
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                    // Four Shifts Monthly View
+                    FourShiftsTableView(
+                        days = daysInCurrentMonth,
+                        today = today,
+                        activePattern = activePattern,
+                        allPatterns = allPatterns,
+                        onDayClick = { day ->
+                            activeDayForAction = day.date
+                            isModalDateEditable = false
+                            showActionMenu = true
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }
@@ -921,6 +923,13 @@ private fun DashboardHeader(
     val isDark = isAppInDarkTheme()
     val headerBg = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary
     var isExpanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isExpanded) {
+        if (isExpanded) {
+            kotlinx.coroutines.delay(4000L)
+            isExpanded = false
+        }
+    }
 
     Surface(
         color = headerBg,
@@ -1531,7 +1540,7 @@ private fun VerticalQuickAccessCard(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(78.dp),
+        modifier = modifier.height(86.dp),
         shape = RoundedCornerShape(12.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor)
@@ -1543,41 +1552,26 @@ private fun VerticalQuickAccessCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = iconBgColor,
-                modifier = Modifier.size(30.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = title.replace("\n", " "),
-                        tint = iconColor,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = title.replace("\n", " "),
+                tint = iconColor,
+                modifier = Modifier.size(27.dp)
+            )
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(28.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
-                    textAlign = TextAlign.Center,
-                    color = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF1E293B),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                lineHeight = 13.5.sp,
+                textAlign = TextAlign.Center,
+                color = if (isDark) MaterialTheme.colorScheme.onSurface else Color(0xFF1E293B),
+                maxLines = 2,
+                softWrap = true
+            )
         }
     }
 }
@@ -1628,14 +1622,13 @@ private fun CardexView(
     onManagePatterns: () -> Unit = {},
     onPerformBackup: () -> Unit = {}
 ) {
-    val headerItemsOffset = 2
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = 0)
 
-    // Auto-scroll to today with header items offset
+    // Auto-scroll to today
     LaunchedEffect(days, today) {
         val index = days.indexOfFirst { it.date == today }
         if (index != -1) {
-            listState.scrollToItem(index + headerItemsOffset)
+            listState.scrollToItem(index)
         }
     }
 
@@ -1646,29 +1639,6 @@ private fun CardexView(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 4.dp)
     ) {
-        // Top Item 1: Quick Access Section
-        item(key = "quick_access") {
-            QuickAccessSection(
-                onAddLeaveToday = onAddLeaveToday,
-                onAddOvertimeToday = onAddOvertimeToday,
-                onAddRestToday = onAddRestToday,
-                onAddSwapToday = onAddSwapToday,
-                onAddNoteToday = onAddNoteToday,
-                onOpenShiftReports = onOpenShiftReports,
-                onNavigateToTasks = onNavigateToTasks,
-                onManagePatterns = onManagePatterns,
-                onPerformBackup = onPerformBackup
-            )
-        }
-
-        // Top Item 2: Tabs Bar ("کاردکس" | "چهارشیفت")
-        item(key = "tabs_bar") {
-            CardexTabsBar(
-                selectedTab = selectedTab,
-                onSelectTab = onSelectTab
-            )
-        }
-
         // Middle Items: Full-width Edge-to-Edge Date Bars
         items(days) { dayStatus ->
             val isToday = dayStatus.date == today
