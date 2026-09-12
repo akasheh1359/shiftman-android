@@ -252,7 +252,8 @@ fun ShiftManApp(viewModel: MainViewModel) {
                             },
                             onNavigateToSettings = {
                                 navigateToRoute(Screen.Settings.route)
-                            }
+                            },
+                            onPerformBackup = { ctx -> viewModel.saveBackupToDownloads(ctx) }
                         )
                     }
 
@@ -458,7 +459,8 @@ fun ShiftManApp(viewModel: MainViewModel) {
                             },
                             onNavigateToSettings = {
                                 navigateToRoute(Screen.Settings.route)
-                            }
+                            },
+                            onPerformBackup = { ctx -> viewModel.saveBackupToDownloads(ctx) }
                         )
                     }
 

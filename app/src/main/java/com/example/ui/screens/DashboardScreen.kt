@@ -170,7 +170,8 @@ fun DashboardScreen(
     onNavigateToTasks: () -> Unit = {},
     onNavigateToCalendar: () -> Unit = {},
     onNavigateToReports: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    onPerformBackup: suspend (android.content.Context) -> Result<String> = { Result.success("ShiftMan_Backup.json") }
 ) {
     val today = remember { JalaliDate.today() }
     var currentYear by remember { mutableIntStateOf(today.year) }
@@ -183,6 +184,8 @@ fun DashboardScreen(
     var showMoreMenu by remember { mutableStateOf(false) }
     var showShiftSelectorModal by remember { mutableStateOf(false) }
     var showWelcomePresetDialog by remember { mutableStateOf(false) }
+    var showBackupModal by remember { mutableStateOf(false) }
+    var isBackingUp by remember { mutableStateOf(false) }
 
     // Selected day for action menu
     var activeDayForAction by remember { mutableStateOf<JalaliDate?>(null) }
@@ -444,7 +447,7 @@ fun DashboardScreen(
             onManagePatterns = {
                 showShiftSelectorModal = true
             },
-            onPerformBackup = onNavigateToSettings
+            onPerformBackup = { showBackupModal = true }
         )
 
         // 3. Fixed Tabs Bar ("کاردکس" | "چهارشیفت")
@@ -572,7 +575,7 @@ fun DashboardScreen(
                         onManagePatterns = {
                             showShiftSelectorModal = true
                         },
-                        onPerformBackup = onNavigateToSettings
+                        onPerformBackup = { showBackupModal = true }
                     )
                 }
                 1 -> {
@@ -888,6 +891,118 @@ fun DashboardScreen(
             },
             onDismiss = { showWelcomePresetDialog = false }
         )
+    }
+
+    if (showBackupModal) {
+        val context = LocalContext.current
+        val coroutineScope = rememberCoroutineScope()
+        Dialog(
+            onDismissRequest = { if (!isBackingUp) showBackupModal = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .clickable(enabled = !isBackingUp) { showBackupModal = false },
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth(0.92f)
+                        .widthIn(max = 440.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable(enabled = false) {},
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 10.dp,
+                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = if (isAppInDarkTheme()) Color(0xFF1E293B) else Color(0xFFEEF2FF),
+                            modifier = Modifier.size(54.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.CloudSync,
+                                    contentDescription = null,
+                                    tint = if (isAppInDarkTheme()) Color(0xFF818CF8) else Color(0xFF4F46E5),
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "پشتیبان‌گیری از داده‌ها",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "ذخیره‌سازی کامل اطلاعات کلیه شیفت‌ها، اضافه کارها، مرخصی‌ها، یادداشت‌ها و تنظیمات برنامه در پوشه دانلودها.",
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 18.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Button(
+                            onClick = {
+                                coroutineScope.launch {
+                                    isBackingUp = true
+                                    val result = onPerformBackup(context)
+                                    isBackingUp = false
+                                    showBackupModal = false
+                                    if (result.isSuccess) {
+                                        val fileName = result.getOrNull() ?: "ShiftMan_Backup.json"
+                                        Toast.makeText(context, "پشتیبان‌گیری با موفقیت انجام شد:\n$fileName", Toast.LENGTH_LONG).show()
+                                    } else {
+                                        Toast.makeText(context, "خطا در پشتیبان‌گیری: ${result.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            },
+                            enabled = !isBackingUp,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
+                            Icon(imageVector = Icons.Default.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("ایجاد فایل پشتیبان جدید", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedButton(
+                            onClick = { showBackupModal = false },
+                            enabled = !isBackingUp,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(44.dp)
+                        ) {
+                            Text("انصراف", fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
