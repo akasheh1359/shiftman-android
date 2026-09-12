@@ -2791,8 +2791,8 @@ private fun SettingSwitchRow(
         ) {
             Text(
                 text = title,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.5.sp,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2801,7 +2801,8 @@ private fun SettingSwitchRow(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.5.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

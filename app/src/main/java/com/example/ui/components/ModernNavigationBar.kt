@@ -383,7 +383,7 @@ fun ModernNavigationRail(
                         Text(
                             text = item.title,
                             fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold
                         )
                     },
                     colors = NavigationRailItemDefaults.colors(
