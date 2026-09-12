@@ -1056,6 +1056,13 @@ private fun DashboardHeader(
     val headerBg = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary
     var isExpanded by remember { mutableStateOf(false) }
 
+    LaunchedEffect(isExpanded) {
+        if (isExpanded) {
+            kotlinx.coroutines.delay(4000L)
+            isExpanded = false
+        }
+    }
+
     val imageFile = remember(profileImagePath) {
         profileImagePath?.let { File(it) }?.takeIf { it.exists() }
     }
