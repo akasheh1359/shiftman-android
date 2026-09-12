@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AppIcons
+import com.example.ui.theme.isAppInDarkTheme
 
 data class NavItemSpec(
     val route: String,
@@ -136,6 +137,10 @@ fun ModernBottomNavigationBar(
             .height(96.dp)
     ) {
         val barColor = MaterialTheme.colorScheme.surface
+        val isDark = isAppInDarkTheme()
+        val unselectedTextColor = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF1E293B)
+        val selectedTextColor = if (isDark) Color(0xFF818CF8) else Color(0xFF4338CA)
+        val unselectedIconTint = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f) else Color(0xFF64748B)
         
         Canvas(modifier = Modifier
             .fillMaxWidth()
@@ -232,7 +237,7 @@ fun ModernBottomNavigationBar(
                             Icon(
                                 imageVector = item.unselectedIcon,
                                 contentDescription = item.title,
-                                tint = Color(0xFF64748B),
+                                tint = unselectedIconTint,
                                 modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -240,7 +245,7 @@ fun ModernBottomNavigationBar(
                                 text = item.title,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1E293B),
+                                color = unselectedTextColor,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -256,7 +261,7 @@ fun ModernBottomNavigationBar(
                                 text = item.title,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Black,
-                                color = Color(0xFF4338CA),
+                                color = selectedTextColor,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
