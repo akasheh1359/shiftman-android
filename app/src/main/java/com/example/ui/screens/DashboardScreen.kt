@@ -53,18 +53,27 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreTime
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.collectAsState
+import coil.compose.AsyncImage
+import com.example.core.security.SecurityPreferences
+import java.io.File
 import com.example.ui.theme.isAppInDarkTheme
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
@@ -1035,15 +1044,20 @@ private fun DashboardHeader(
     onNavigateToTasks: () -> Unit = {},
     onNavigateToCalendar: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val securityPrefs = remember(context) { SecurityPreferences.getInstance(context) }
+    val userName by securityPrefs.userName.collectAsState()
+    val personnelCode by securityPrefs.personnelCode.collectAsState()
+    val organizationName by securityPrefs.organizationName.collectAsState()
+    val profileImagePath by securityPrefs.profileImagePath.collectAsState()
+    val jobTitle by securityPrefs.jobTitle.collectAsState()
+
     val isDark = isAppInDarkTheme()
     val headerBg = if (isDark) Color(0xFF142921) else MaterialTheme.colorScheme.primary
     var isExpanded by remember { mutableStateOf(false) }
 
-    LaunchedEffect(isExpanded) {
-        if (isExpanded) {
-            kotlinx.coroutines.delay(4000L)
-            isExpanded = false
-        }
+    val imageFile = remember(profileImagePath) {
+        profileImagePath?.let { File(it) }?.takeIf { it.exists() }
     }
 
     Surface(
@@ -1057,33 +1071,158 @@ private fun DashboardHeader(
                 .statusBarsPadding()
                 .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow))
         ) {
-            // ROW 1: Navigation Row (RTL: Right -> Menu, Prev Month; Center -> Date Card; Left -> Next Month, Calendar Jump)
+            // ROW 1: TOP PROFILE IDENTITY & MONTH NAVIGATION BAR
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Right Cluster (Start in RTL): 3-Dots Menu + Prev Month Button
+                // Right Cluster (RTL Start): Profile Avatar + Name + Personnel ID
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { isExpanded = !isExpanded }
                 ) {
+                    // Avatar (44dp)
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (imageFile != null) {
+                            AsyncImage(
+                                model = imageFile,
+                                contentDescription = "عکس پروفایل",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "پروفایل",
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+
+                    // User Name & Subtitle
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false)
+                    ) {
+                        Text(
+                            text = userName.ifBlank { "کاربر شیفت من" },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val subtitleText = when {
+                            personnelCode.isNotBlank() -> "پرسنلی: ${personnelCode.toPersianDigits()}"
+                            organizationName.isNotBlank() -> organizationName
+                            jobTitle.isNotBlank() -> jobTitle
+                            else -> "نوبت‌کار"
+                        }
+                        Text(
+                            text = subtitleText,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Normal,
+                            color = Color.White.copy(alpha = 0.82f),
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                // Left Cluster (RTL End): Month Navigation & Menu
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    // Prev Month
+                    Surface(
+                        onClick = onPrevMonth,
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.White.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "ماه قبل",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+
+                    // Month & Year Pill
+                    Surface(
+                        onClick = onJumpToDate,
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.White.copy(alpha = 0.18f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f))
+                    ) {
+                        Text(
+                            text = "${JalaliDate.MONTH_NAMES[month - 1]} ${year.toPersianDigits()}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White,
+                            fontSize = 13.5.sp,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                        )
+                    }
+
+                    // Next Month
+                    Surface(
+                        onClick = onNextMonth,
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.White.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = "ماه بعد",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+
+                    // 3-Dots Menu
                     Box {
                         Surface(
                             onClick = { onToggleMenu(true) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(10.dp),
                             color = Color.White.copy(alpha = 0.15f),
                             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                            modifier = Modifier.size(38.dp)
+                            modifier = Modifier.size(34.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.MoreVert,
                                     contentDescription = "منوی گزینه‌ها",
                                     tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
@@ -1099,6 +1238,16 @@ private fun DashboardHeader(
                                 onClick = {
                                     onToggleMenu(false)
                                     onGoToToday()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("انتخاب سریع تاریخ") },
+                                leadingIcon = {
+                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                },
+                                onClick = {
+                                    onToggleMenu(false)
+                                    onJumpToDate()
                                 }
                             )
                             DropdownMenuItem(
@@ -1123,91 +1272,17 @@ private fun DashboardHeader(
                             )
                         }
                     }
-
-                    Surface(
-                        onClick = onPrevMonth,
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                        modifier = Modifier.size(38.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "ماه قبل",
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-
-                // Center: Persian Month & Year Date Pill
-                Surface(
-                    onClick = onJumpToDate,
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color.White.copy(alpha = 0.18f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f))
-                ) {
-                    Text(
-                        text = "${JalaliDate.MONTH_NAMES[month - 1]} ${year.toPersianDigits()}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        fontSize = 17.sp,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
-                    )
-                }
-
-                // Left Cluster (End in RTL): Next Month Button + Calendar Jump
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Surface(
-                        onClick = onNextMonth,
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                        modifier = Modifier.size(38.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "ماه بعد",
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-
-                    Surface(
-                        onClick = onJumpToDate,
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.15f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                        modifier = Modifier.size(38.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.CalendarMonth,
-                                contentDescription = "انتخاب تاریخ",
-                                tint = Color.White,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                    }
                 }
             }
 
-            // ROW 2: Collapsible Today Smart Status Card
+            // ROW 2: Collapsible Today Shift Capsule & Expanded Profile Details
             if (!isExpanded) {
-                // Collapsed Compact Header Capsule
+                // Collapsed Compact Shift Status Capsule
                 Surface(
                     onClick = { isExpanded = true },
                     shape = RoundedCornerShape(14.dp),
                     color = Color.White.copy(alpha = 0.13f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1215,11 +1290,11 @@ private fun DashboardHeader(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Right Side: Today's date + holiday if any
+                        // Right Side: Today Date & Holiday Info
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1242,7 +1317,7 @@ private fun DashboardHeader(
                                 Text(
                                     text = "امروز: ${today.dayOfWeekName} ${today.day} ${JalaliDate.MONTH_NAMES[today.month - 1]}",
                                     fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 13.5.sp,
+                                    fontSize = 13.sp,
                                     color = Color.White
                                 )
                                 if (holidayTitle != null) {
@@ -1256,7 +1331,7 @@ private fun DashboardHeader(
                                     )
                                 } else {
                                     Text(
-                                        text = "برای جزئیات بیشتر لمس کنید",
+                                        text = "برای جزئیات شیفت لمس کنید",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Normal,
                                         color = Color.White.copy(alpha = 0.75f)
@@ -1265,7 +1340,7 @@ private fun DashboardHeader(
                             }
                         }
 
-                        // Left Side: Shift Badge + Expand Chevron
+                        // Left Side: Shift Badge + Chevron
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1316,8 +1391,84 @@ private fun DashboardHeader(
                     }
                 }
             } else {
-                // Expanded Full Status Header
+                // EXPANDED HEADER CONTENT
                 Column {
+                    // Work Profile Detailed Section in Expanded Mode (if organization or personnel code exists)
+                    if (personnelCode.isNotBlank() || organizationName.isNotBlank() || jobTitle.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.White.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceAround,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (personnelCode.isNotBlank()) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Badge,
+                                            contentDescription = null,
+                                            tint = Color.White.copy(alpha = 0.9f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            text = "کد پرسنلی: ${personnelCode.toPersianDigits()}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color.White,
+                                            fontSize = 12.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                if (personnelCode.isNotBlank() && organizationName.isNotBlank()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(1.dp)
+                                            .height(16.dp)
+                                            .background(Color.White.copy(alpha = 0.3f))
+                                    )
+                                }
+
+                                if (organizationName.isNotBlank()) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Business,
+                                            contentDescription = null,
+                                            tint = Color.White.copy(alpha = 0.9f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Text(
+                                            text = organizationName,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color.White,
+                                            fontSize = 12.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Smart Shift Status Header Details
                     TodaySmartStatusHeader(
                         today = today,
                         todayShift = todayShift,
@@ -1337,14 +1488,14 @@ private fun DashboardHeader(
                         onNavigateToCalendar = onNavigateToCalendar
                     )
 
-                    // Collapse Bar
+                    // Collapse Bar Button
                     Surface(
                         onClick = { isExpanded = false },
                         shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
                         color = Color.Black.copy(alpha = 0.12f),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 2.dp)
+                            .padding(start = 10.dp, end = 10.dp, bottom = 4.dp)
                     ) {
                         Row(
                             modifier = Modifier
@@ -1354,10 +1505,10 @@ private fun DashboardHeader(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "بستن جزئیات شیفت",
+                                text = "بستن جزئیات",
+                                color = Color.White.copy(alpha = 0.85f),
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White.copy(alpha = 0.85f)
+                                fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
