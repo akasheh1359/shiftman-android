@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Teal Green Disc -->
+    <path
+        android:fillColor="#004D40"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#00695C"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Chemical Benzene Hexagon Outer Frame -->
+    <path
+        android:fillColor="#80CBC4"
+        android:pathData="M24,8L38,16L38,32L24,40L10,32L10,16Z"/>
+    <path
+        android:fillColor="#004D40"
+        android:pathData="M24,12L34,18L34,30L24,36L14,30L14,18Z"/>
+    <!-- Inner Leaf & Molecular Node -->
+    <path
+        android:fillColor="#A7FFEB"
+        android:pathData="M24,14C19,19 18,25 24,31C30,25 29,19 24,14Z"/>
+    <!-- Central Petrochem Drop -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M24,19C22,22 21,24 21,25.5A3,3 0 0,0 27,25.5C27,24 26,22 24,19Z"/>
+</vector>

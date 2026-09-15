@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Outer Soft Square Background -->
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#FF6D00"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- The 3 Interlocking Saipa Blades in Pure White -->
+    <!-- Blade 1: Top -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,8L32,22L26,22L21,13.5L24,8Z"/>
+    <!-- Blade 2: Bottom Right -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,32L22,32L25,27L35,27L38,32Z"/>
+    <!-- Blade 3: Bottom Left -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,28L18,14L23,17L18,25.5L10,28Z"/>
+    <!-- Central Inner Triangle Core -->
+    <path
+        android:fillColor="#BF360C"
+        android:pathData="M24,19L28,26L20,26Z"/>
+</vector>

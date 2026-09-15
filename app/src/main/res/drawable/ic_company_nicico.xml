@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Copper Disc -->
+    <path
+        android:fillColor="#BF360C"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#D84315"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Concentric Copper Octagon Petals -->
+    <path
+        android:fillColor="#FFCCBC"
+        android:pathData="M24,10L29,14L35,14L35,20L39,24L35,28L35,34L29,34L24,38L19,34L13,34L13,28L9,24L13,20L13,14L19,14Z"/>
+    <!-- Inner Bronze Core -->
+    <path
+        android:fillColor="#BF360C"
+        android:pathData="M24,15L28,18L32,18L32,22L35,24L32,26L32,30L28,30L24,33L20,30L16,30L16,26L13,24L16,22L16,18L20,18Z"/>
+    <!-- Central Pure Copper Ingot -->
+    <path
+        android:fillColor="#FFE0B2"
+        android:pathData="M24,20L28,24L24,28L20,24Z"/>
+</vector>

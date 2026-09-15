@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Deep Blue Disc -->
+    <path
+        android:fillColor="#0D47A1"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Outer White Ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,8C15.2,8 8,15.2 8,24C8,32.8 15.2,40 24,40C32.8,40 40,32.8 40,24C40,15.2 32.8,8 24,8ZM24,37C16.8,37 11,31.2 11,24C11,16.8 16.8,11 24,11C31.2,11 37,16.8 37,24C37,31.2 31.2,37 24,37Z"/>
+    <!-- NIGC Gas Torch Flame -->
+    <path
+        android:fillColor="#D50000"
+        android:pathData="M24,13C19,19 16,23 16,27A8,8 0 0,0 32,27C32,23 29,19 24,13Z"/>
+    <!-- Inner Natural Gas Blue Flame -->
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M24,18C21,22 19,25 19,27.5A5,5 0 0,0 29,27.5C29,25 27,22 24,18Z"/>
+    <path
+        android:fillColor="#29B6F6"
+        android:pathData="M24,23C22.5,25 21.5,26.5 21.5,28A2.5,2.5 0 0,0 26.5,28C26.5,26.5 25.5,25 24,23Z"/>
+</vector>

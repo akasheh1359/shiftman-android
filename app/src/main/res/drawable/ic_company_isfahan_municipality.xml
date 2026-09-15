@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Turquoise Blue Disc -->
+    <path
+        android:fillColor="#00695C"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#00897B"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Traditional Persian Arch Portal (Naqsh-e Jahan / Shah Mosque portal) -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M14,36L14,24C14,16 20,10 24,8C28,10 34,16 34,24L34,36ZM17,34L31,34L31,24C31,18 27,13 24,11.5C21,13 17,18 17,24Z"/>
+    <!-- Inner Dome Turquoise Mosaic -->
+    <path
+        android:fillColor="#80CBC4"
+        android:pathData="M18,34L30,34L30,24C30,19 27,15 24,13.5C21,15 18,19 18,24Z"/>
+    <!-- Isfahan Archer / Sun Symbol -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M24,18A3,3 0 1,0 27,21A3,3 0 0,0 24,18Z"/>
+    <!-- Historic Bridge Arches at Base -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,34L19,30L22,34L26,34L29,30L32,34Z"/>
+</vector>

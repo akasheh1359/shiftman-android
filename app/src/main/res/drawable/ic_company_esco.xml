@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Background Circle -->
+    <path
+        android:fillColor="#8B0000"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#A52A2A"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Outer Gear teeth ring -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M24,9L26,13L29,11L30,15L34,14L33,18L37,19L35,23L39,24L35,25L37,29L33,30L34,34L30,33L29,37L26,35L24,39L22,35L19,37L18,33L14,34L15,30L11,29L13,25L9,24L13,23L11,19L15,18L14,14L18,15L19,11L22,13Z"/>
+    <!-- Inner Crucible / Steel Ingot -->
+    <path
+        android:fillColor="#8B0000"
+        android:pathData="M24,14A10,10 0 1,0 34,24A10,10 0 0,0 24,14Z"/>
+    <!-- Molten Gold / Steel Flame -->
+    <path
+        android:fillColor="#FFF8E7"
+        android:pathData="M24,17C21,21 19,23 19,26A5,5 0 0,0 29,26C29,23 27,21 24,17Z"/>
+    <path
+        android:fillColor="#FF5722"
+        android:pathData="M24,20C22.5,23 21,24.5 21,26.5A3,3 0 0,0 27,26.5C27,24.5 25.5,23 24,20Z"/>
+</vector>

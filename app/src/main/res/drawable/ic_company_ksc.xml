@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Outer Deep Red Circle -->
+    <path
+        android:fillColor="#B71C1C"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Central White & Yellow Crucible Flame -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,8L32,18L28,18L33,28L26,28L29,38L19,26L24,26L18,17L23,17Z"/>
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M24,13L29,20L26.5,20L30,27L25,27L27,33L21,25L24.5,25L20,18L23.5,18Z"/>
+</vector>

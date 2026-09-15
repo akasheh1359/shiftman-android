@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Outer Deep Sapphire Blue Disc -->
+    <path
+        android:fillColor="#0B2545"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#133C6D"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Outer Golden Ring -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M24,7C14.6,7 7,14.6 7,24C7,33.4 14.6,41 24,41C33.4,41 41,33.4 41,24C41,14.6 33.4,7 24,7ZM24,39C15.7,39 9,32.3 9,24C9,15.7 15.7,9 24,9C32.3,9 39,15.7 39,24C39,32.3 32.3,39 24,39Z"/>
+    <!-- Central Tabriz Refinery Silhouette -->
+    <path
+        android:fillColor="#ECEFF1"
+        android:pathData="M15,22L20,22L20,35L15,35ZM26,16L31,16L31,35L26,35ZM21,25L25,25L25,35L21,35Z"/>
+    <!-- Main Fractionation Column Top Flare -->
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M28.5,10C27,11.8 26.2,13 26.2,14.5C26.2,15.8 27.2,16.8 28.5,16.8C29.8,16.8 30.8,15.8 30.8,14.5C30.8,13 30,11.8 28.5,10Z"/>
+    <path
+        android:fillColor="#FFEB3B"
+        android:pathData="M28.5,12C27.8,13.2 27.2,14 27.2,15C27.2,15.7 27.8,16.2 28.5,16.2C29.2,16.2 29.8,15.7 29.8,15C29.8,14 29.2,13.2 28.5,12Z"/>
+    <!-- Dynamic Petroleum Stream Wave -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M13,32C17,30 21,30 25,32C29,34 33,34 35,32L35,35L13,35Z"/>
+    <!-- Base Platform -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,35L36,35L36,37L12,37Z"/>
+</vector>

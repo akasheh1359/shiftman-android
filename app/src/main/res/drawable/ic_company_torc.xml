@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Outer Deep Blue Disc -->
+    <path
+        android:fillColor="#1A237E"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#283593"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Refinery Tower silhouettes -->
+    <path
+        android:fillColor="#E0E0E0"
+        android:pathData="M16,18L21,18L21,36L16,36ZM27,14L32,14L32,36L27,36ZM22,22L26,22L26,36L22,36Z"/>
+    <!-- Flame on Top of Main Tower -->
+    <path
+        android:fillColor="#FF6D00"
+        android:pathData="M29.5,8C28,10 27,11.5 27,13C27,14.4 28.1,15.5 29.5,15.5C30.9,15.5 32,14.4 32,13C32,11.5 31,10 29.5,8Z"/>
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M29.5,10.5C28.5,12 28,12.8 28,13.5C28,14.3 28.7,15 29.5,15C30.3,15 31,14.3 31,13.5C31,12.8 30.5,12 29.5,10.5Z"/>
+    <!-- Bottom Ground Bar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,36L36,36L36,38L12,38Z"/>
+</vector>

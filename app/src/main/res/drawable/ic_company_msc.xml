@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Outer boundary circle -->
+    <path
+        android:fillColor="#1B5E20"
+        android:pathData="M24,2A22,22 0 1,0 46,24A22,22 0 0,0 24,2Z"/>
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M24,4A20,20 0 1,0 44,24A20,20 0 0,0 24,4Z"/>
+    <!-- Yellow gold dynamic blades of MSC -->
+    <!-- Top-Right Blade -->
+    <path
+        android:fillColor="#FBC02D"
+        android:pathData="M24,8L34,8L34,18L28,18L28,14L24,14Z"/>
+    <!-- Right-Bottom Blade -->
+    <path
+        android:fillColor="#FBC02D"
+        android:pathData="M40,24L40,34L30,34L30,28L34,28L34,24Z"/>
+    <!-- Bottom-Left Blade -->
+    <path
+        android:fillColor="#FBC02D"
+        android:pathData="M24,40L14,40L14,30L20,30L20,34L24,34Z"/>
+    <!-- Left-Top Blade -->
+    <path
+        android:fillColor="#FBC02D"
+        android:pathData="M8,24L8,14L18,14L18,20L14,20L14,24Z"/>
+    <!-- Inner Steel Diamond Core -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,18L30,24L24,30L18,24Z"/>
+    <path
+        android:fillColor="#1B5E20"
+        android:pathData="M24,20.5L27.5,24L24,27.5L20.5,24Z"/>
+</vector>

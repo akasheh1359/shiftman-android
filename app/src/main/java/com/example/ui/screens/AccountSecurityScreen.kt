@@ -38,25 +38,33 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material.icons.filled.AddBusiness
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Domain
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Work
+import com.example.core.company.CompanyItem
+import com.example.core.company.PredefinedCompanies
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -140,6 +148,10 @@ fun AccountSecurityScreen(
     val jobTitle by securityPrefs.jobTitle.collectAsState()
     val profileImagePath by securityPrefs.profileImagePath.collectAsState()
 
+    val companyPresetId by securityPrefs.companyPresetId.collectAsState()
+    val companyLogoType by securityPrefs.companyLogoType.collectAsState()
+    val companyLogoCustomPath by securityPrefs.companyLogoCustomPath.collectAsState()
+
     val isPinEnabled by securityPrefs.isPinEnabled.collectAsState()
     val isBiometricEnabled by securityPrefs.isBiometricEnabled.collectAsState()
     val requireLockOnStart by securityPrefs.requireLockOnAppStart.collectAsState()
@@ -196,6 +208,9 @@ fun AccountSecurityScreen(
                 profileImagePath = profileImagePath,
                 activePatternName = activePattern?.shiftName,
                 securityLevel = securityLevel,
+                companyPresetId = companyPresetId,
+                companyLogoType = companyLogoType,
+                companyLogoCustomPath = companyLogoCustomPath,
                 onEditProfile = { showProfileDialog = true },
                 onChangePhoto = { showPhotoDialog = true }
             )
@@ -304,14 +319,23 @@ fun AccountSecurityScreen(
             currentPersonnelCode = personnelCode,
             currentPhone = phoneNumber,
             profileImagePath = profileImagePath,
+            currentPresetId = companyPresetId,
+            currentLogoType = companyLogoType,
+            currentLogoCustomPath = companyLogoCustomPath,
             onChangePhoto = { showPhotoDialog = true },
-            onSave = { name, title, org, code, phone ->
+            onSave = { name, title, org, code, phone, presetId, logoType, customLogoPath ->
                 securityPrefs.updateProfile(
                     name = name,
                     code = code,
                     org = org,
                     phone = phone,
                     title = title
+                )
+                securityPrefs.setCompany(
+                    orgName = org,
+                    presetId = presetId,
+                    logoType = logoType,
+                    customLogoPath = customLogoPath
                 )
                 showProfileDialog = false
                 Toast.makeText(context, "اطلاعات حساب با موفقیت ذخیره شد.", Toast.LENGTH_SHORT).show()
@@ -502,6 +526,9 @@ private fun AccountIdentityCard(
     profileImagePath: String?,
     activePatternName: String?,
     securityLevel: SecurityLevel,
+    companyPresetId: String? = null,
+    companyLogoType: String = "NONE",
+    companyLogoCustomPath: String? = null,
     onEditProfile: () -> Unit,
     onChangePhoto: () -> Unit
 ) {
@@ -666,22 +693,65 @@ private fun AccountIdentityCard(
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(3.dp))
 
-                        val subtitleText = buildString {
-                            append(jobTitle)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = jobTitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontSize = 12.5.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
                             if (organizationName.isNotBlank()) {
-                                append(" • $organizationName")
+                                Text(
+                                    text = "•",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontSize = 12.5.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+
+                                val activePreset = remember(companyPresetId, organizationName) {
+                                    PredefinedCompanies.findById(companyPresetId) ?: PredefinedCompanies.findByName(organizationName)
+                                }
+
+                                CompanyLogoView(
+                                    logoResId = if (companyLogoType != "GALLERY") activePreset?.logoResId else null,
+                                    customLogoPath = companyLogoCustomPath,
+                                    companyName = organizationName,
+                                    size = 18.dp,
+                                    shape = RoundedCornerShape(4.dp)
+                                )
+
+                                Text(
+                                    text = organizationName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.5.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            } else {
+                                Text(
+                                    text = "•",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontSize = 12.5.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                                Text(
+                                    text = "هنوز شرکتی انتخاب نشده",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
-                        Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontSize = 12.5.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
 
                     IconButton(
@@ -1156,15 +1226,56 @@ private fun ProfileEditDialog(
     currentPersonnelCode: String,
     currentPhone: String,
     profileImagePath: String?,
+    currentPresetId: String? = null,
+    currentLogoType: String = "NONE",
+    currentLogoCustomPath: String? = null,
     onChangePhoto: () -> Unit,
-    onSave: (name: String, title: String, org: String, code: String, phone: String) -> Unit,
+    onSave: (
+        name: String,
+        title: String,
+        org: String,
+        code: String,
+        phone: String,
+        presetId: String?,
+        logoType: String,
+        customLogoPath: String?
+    ) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    val securityPrefs = remember { SecurityPreferences.getInstance(context) }
+
     var name by remember { mutableStateOf(currentName) }
     var jobTitle by remember { mutableStateOf(currentJobTitle) }
     var org by remember { mutableStateOf(currentOrg) }
     var personnelCode by remember { mutableStateOf(currentPersonnelCode) }
     var phone by remember { mutableStateOf(currentPhone) }
+
+    var selectedPresetId by remember { mutableStateOf(currentPresetId) }
+    var selectedLogoType by remember { mutableStateOf(currentLogoType) }
+    var selectedCustomLogoPath by remember { mutableStateOf(currentLogoCustomPath) }
+
+    var showCompanySelectDialog by remember { mutableStateOf(false) }
+    var showLogoPickerDialog by remember { mutableStateOf(false) }
+    var showAddCustomDialog by remember { mutableStateOf(false) }
+
+    val companyGalleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val savedPath = saveCompanyLogoFromUri(context, uri)
+            if (savedPath != null) {
+                selectedCustomLogoPath = savedPath
+                selectedLogoType = "GALLERY"
+                selectedPresetId = null
+                Toast.makeText(context, "لوگوی شرکت از گالری انتخاب شد.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val activePreset = remember(selectedPresetId, org) {
+        PredefinedCompanies.findById(selectedPresetId) ?: PredefinedCompanies.findByName(org)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1266,6 +1377,7 @@ private fun ProfileEditDialog(
                         Text("تغییر", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
+
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -1286,15 +1398,179 @@ private fun ProfileEditDialog(
                     shape = RoundedCornerShape(12.dp)
                 )
 
-                OutlinedTextField(
-                    value = org,
-                    onValueChange = { org = it },
-                    label = { Text("نام شرکت یا سازمان") },
-                    leadingIcon = { Icon(Icons.Default.Business, contentDescription = null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                // Workplace & Company Section
+                Card(
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Business,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "شرکت محل کار",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        // Logo Row
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    CompanyLogoView(
+                                        logoResId = if (selectedLogoType != "GALLERY") activePreset?.logoResId else null,
+                                        customLogoPath = selectedCustomLogoPath,
+                                        companyName = org,
+                                        size = 44.dp,
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+
+                                    Column {
+                                        Text(
+                                            text = "لوگوی شرکت",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        val logoLabel = when {
+                                            selectedCustomLogoPath != null -> "انتخاب از گالری"
+                                            selectedLogoType == "PRESET" && activePreset != null -> "لوگوی رسمی ${activePreset.name}"
+                                            activePreset != null -> "لوگوی رسمی شرکت"
+                                            else -> "لمس برای انتخاب لوگو"
+                                        }
+                                        Text(
+                                            text = logoLabel,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                FilledTonalButton(
+                                    onClick = { showLogoPickerDialog = true },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    modifier = Modifier.height(34.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Image,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("انتخاب لوگو", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+
+                        // Company Name Field
+                        Surface(
+                            onClick = { showCompanySelectDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Domain,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = "نام شرکت",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = org.ifBlank { "انتخاب شرکت محل کار..." },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = if (org.isNotBlank()) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (org.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    if (org.isNotBlank()) {
+                                        IconButton(
+                                            onClick = {
+                                                org = ""
+                                                selectedPresetId = null
+                                                selectedLogoType = "NONE"
+                                                selectedCustomLogoPath = null
+                                            },
+                                            modifier = Modifier.size(30.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Clear,
+                                                contentDescription = "حذف انتخاب شرکت",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Default.ArrowDropDown,
+                                        contentDescription = "انتخاب",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
 
                 OutlinedTextField(
                     value = personnelCode,
@@ -1321,7 +1597,18 @@ private fun ProfileEditDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(name, jobTitle, org, personnelCode, phone) },
+                onClick = {
+                    onSave(
+                        name,
+                        jobTitle,
+                        org,
+                        personnelCode,
+                        phone,
+                        selectedPresetId,
+                        selectedLogoType,
+                        selectedCustomLogoPath
+                    )
+                },
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text("ذخیره تغییرات")
@@ -1334,6 +1621,100 @@ private fun ProfileEditDialog(
         },
         shape = RoundedCornerShape(22.dp)
     )
+
+    // Sub-Dialog 1: Company Selection Dialog
+    if (showCompanySelectDialog) {
+        CompanySelectDialog(
+            currentSelectedId = selectedPresetId,
+            currentSelectedName = org,
+            customCompanies = securityPrefs.getCustomCompanies(),
+            onSelectCompany = { company ->
+                org = company.name
+                if (company.isCustom) {
+                    selectedPresetId = null
+                    if (company.customLogoPath != null) {
+                        selectedLogoType = "GALLERY"
+                        selectedCustomLogoPath = company.customLogoPath
+                    } else {
+                        selectedLogoType = "NONE"
+                        selectedCustomLogoPath = null
+                    }
+                } else {
+                    selectedPresetId = company.id
+                    selectedLogoType = "PRESET"
+                    selectedCustomLogoPath = null
+                }
+                showCompanySelectDialog = false
+            },
+            onAddNewCompany = {
+                showCompanySelectDialog = false
+                showAddCustomDialog = true
+            },
+            onDeleteCustomCompany = { customCompany ->
+                securityPrefs.deleteCustomCompany(customCompany.id)
+                if (org == customCompany.name) {
+                    org = ""
+                    selectedPresetId = null
+                    selectedLogoType = "NONE"
+                    selectedCustomLogoPath = null
+                }
+                Toast.makeText(context, "شرکت «${customCompany.name}» حذف شد", Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { showCompanySelectDialog = false }
+        )
+    }
+
+    // Sub-Dialog 2: Logo Picker Dialog
+    if (showLogoPickerDialog) {
+        CompanyLogoPickerDialog(
+            currentPresetId = selectedPresetId,
+            currentCustomLogoPath = selectedCustomLogoPath,
+            activeCompanyName = org,
+            onSelectPresetLogo = { item ->
+                selectedPresetId = item.id
+                selectedLogoType = "PRESET"
+                selectedCustomLogoPath = null
+                if (org.isBlank()) {
+                    org = item.name
+                }
+            },
+            onPickFromGallery = {
+                companyGalleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            onRestoreOriginalLogo = {
+                val preset = PredefinedCompanies.findById(selectedPresetId) ?: PredefinedCompanies.findByName(org)
+                if (preset != null) {
+                    selectedPresetId = preset.id
+                    selectedLogoType = "PRESET"
+                    selectedCustomLogoPath = null
+                }
+            },
+            onDismiss = { showLogoPickerDialog = false }
+        )
+    }
+
+    // Sub-Dialog 3: Add Custom Company Dialog
+    if (showAddCustomDialog) {
+        AddCustomCompanyDialog(
+            onSave = { newName, newLogoPath ->
+                val customItem = securityPrefs.addCustomCompany(newName, newLogoPath)
+                org = customItem.name
+                selectedPresetId = null
+                if (newLogoPath != null) {
+                    selectedLogoType = "GALLERY"
+                    selectedCustomLogoPath = newLogoPath
+                } else {
+                    selectedLogoType = "NONE"
+                    selectedCustomLogoPath = null
+                }
+                showAddCustomDialog = false
+                Toast.makeText(context, "شرکت «${newName}» با موفقیت اضافه و انتخاب شد.", Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { showAddCustomDialog = false }
+        )
+    }
 }
 
 // ==========================================
