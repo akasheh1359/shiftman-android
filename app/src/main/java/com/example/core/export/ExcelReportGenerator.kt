@@ -235,7 +235,7 @@ object ExcelReportGenerator {
 
         // Title row
         rows.append("""<row r="$r" ht="30" customHeight="1">
-  <c r="A$r" s="1" t="inlineStr"><is><t>${escapeXml("گزارش جامع نوبت‌کاری و کارکرد - اپلیکیشن شیفت من")}</t></is></c>
+  <c r="A$r" s="1" t="inlineStr"><is><t>${escapeXml("گزارش جامع نوبت‌کاری و کارکرد - اپلیکیشن شیفت‌نگار")}</t></is></c>
   <c r="B$r" s="1" t="inlineStr"><is><t></t></is></c>
 </row>""")
         r++

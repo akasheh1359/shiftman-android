@@ -249,7 +249,7 @@ private fun LearningHubMainView(
                             fontSize = 18.sp
                         )
                         Text(
-                            text = "همه چیز درباره استفاده از شیفت من",
+                            text = "همه چیز درباره استفاده از شیفت‌نگار",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
@@ -510,7 +510,7 @@ private fun LearningHeroCard(
 
                         Column {
                             Text(
-                                text = "از شیفت من حرفه‌ای‌تر استفاده کن",
+                                text = "از شیفت‌نگار حرفه‌ای‌تر استفاده کن",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,

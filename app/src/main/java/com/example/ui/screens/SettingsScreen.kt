@@ -413,7 +413,7 @@ fun SettingsScreen(
                 )
 
                 SettingsGridCard(
-                    title = "درباره شیفت من",
+                    title = "درباره شیفت‌نگار",
                     subtitle = "شناسه، سازنده و قابلیت‌ها",
                     badgeText = "نسخه ۱.۰.۰",
                     icon = Icons.Default.Info,
@@ -438,10 +438,10 @@ fun SettingsScreen(
                         try {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "برنامه شیفت من")
-                                putExtra(Intent.EXTRA_TEXT, "برنامه تقویم و مدیریت نوبت‌کاری «شیفت من» - برنامه‌ریزی هوشمند شیفت‌های کاری، مرخصی و کارکرد")
+                                putExtra(Intent.EXTRA_SUBJECT, "برنامه شیفت‌نگار")
+                                putExtra(Intent.EXTRA_TEXT, "برنامه تقویم و مدیریت نوبت‌کاری «شیفت‌نگار» - برنامه‌ریزی هوشمند شیفت‌های کاری، مرخصی و کارکرد")
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "اشتراک‌گذاری شیفت من"))
+                            context.startActivity(Intent.createChooser(shareIntent, "اشتراک‌گذاری شیفت‌نگار"))
                         } catch (e: Exception) {
                             Toast.makeText(context, "امکان اشتراک‌گذاری در دسترس نیست", Toast.LENGTH_SHORT).show()
                         }
@@ -1793,7 +1793,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "ذخیره‌سازی اطلاعات کلیه کارها، یادآوری‌ها و تنظیمات شیفت من جهت بازگردانی در آینده.",
+                        text = "ذخیره‌سازی اطلاعات کلیه کارها، یادآوری‌ها و تنظیمات شیفت‌نگار جهت بازگردانی در آینده.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(14.dp)
@@ -1839,7 +1839,7 @@ fun SettingsScreen(
                 iconColor = Color(0xFFDC2626),
                 iconBgColor = Color(0xFFFEE2E2),
                 title = "خروج از برنامه",
-                subtitle = "بستن کامل برنامه «شیفت من»"
+                subtitle = "بستن کامل برنامه «شیفت‌نگار»"
             )
 
             Column(
@@ -1856,7 +1856,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "آیا مایل به خروج کامل از اپلیکیشن «شیفت من» هستید؟",
+                        text = "آیا مایل به خروج کامل از اپلیکیشن «شیفت‌نگار» هستید؟",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium,
@@ -1948,7 +1948,7 @@ private fun AboutFeaturesDialog(onDismiss: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "درباره «شیفت من»",
+                                text = "درباره «شیفت‌نگار»",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White
@@ -1991,7 +1991,7 @@ private fun AboutFeaturesDialog(onDismiss: () -> Unit) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.CalendarMonth,
-                                        contentDescription = "لوگو شیفت من",
+                                        contentDescription = "لوگو شیفت‌نگار",
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(40.dp)
                                     )
@@ -2001,7 +2001,7 @@ private fun AboutFeaturesDialog(onDismiss: () -> Unit) {
                             Spacer(modifier = Modifier.height(10.dp))
 
                             Text(
-                                text = "شیفت من (My Shift)",
+                                text = "شیفت‌نگار (ShiftNegar)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface

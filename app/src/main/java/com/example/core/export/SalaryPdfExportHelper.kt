@@ -88,7 +88,7 @@ object SalaryPdfExportHelper {
 
         val monthName = JalaliDate(year, month, 1).monthName
         canvas.drawText("فیش حقوق و دستمزد ماهانه - ${monthName} ${year.toString().toPersianDigits()}", PAGE_WIDTH - MARGIN_X, 30f, titlePaint)
-        canvas.drawText("سامانه مدیریت و محاسبات شیفت من (بر اساس قانون کار)", PAGE_WIDTH - MARGIN_X, 50f, subtitlePaint)
+        canvas.drawText("سامانه مدیریت و محاسبات شیفت‌نگار (بر اساس قانون کار)", PAGE_WIDTH - MARGIN_X, 50f, subtitlePaint)
 
         currentY = headerHeight + 20f
 
@@ -241,7 +241,7 @@ object SalaryPdfExportHelper {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("این فیش به صورت هوشمند توسط اپلیکیشن شیفت من صادر گردیده است.", PAGE_WIDTH / 2f, PAGE_HEIGHT - 35f, footerPaint)
+        canvas.drawText("این فیش به صورت هوشمند توسط اپلیکیشن شیفت‌نگار صادر گردیده است.", PAGE_WIDTH / 2f, PAGE_HEIGHT - 35f, footerPaint)
 
         document.finishPage(page)
 

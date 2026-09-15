@@ -32,7 +32,7 @@ object NotificationHelper {
         val collapsedTitle = if (prefs.showDateInNotification.value) {
             "\u200F$dayName $dayNum $monthName $yearNum"
         } else {
-            "\u200Fشیفت من"
+            "\u200Fشیفت‌نگار"
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -47,7 +47,7 @@ object NotificationHelper {
 
         return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setSubText("\u200Fشیفت من")
+            .setSubText("\u200Fشیفت‌نگار")
             .setContentTitle(collapsedTitle)
             .setContentText("\u200Fدر حال بروزرسانی اطلاعات شیفت...")
             .setOngoing(true)
@@ -85,7 +85,7 @@ object NotificationHelper {
         val collapsedTitle = if (prefs.showDateInNotification.value) {
             fullDateText
         } else {
-            "\u200Fشیفت من"
+            "\u200Fشیفت‌نگار"
         }
 
         // Today's shift information
@@ -149,7 +149,7 @@ object NotificationHelper {
         // Clean, structured BigTextStyle
         val bigStyle = NotificationCompat.BigTextStyle()
             .setBigContentTitle(fullDateText)
-            .setSummaryText("\u200Fشیفت من")
+            .setSummaryText("\u200Fشیفت‌نگار")
             .bigText(expandedLines.joinToString("\n"))
 
         // Color accent matching today's shift
@@ -162,7 +162,7 @@ object NotificationHelper {
 
         return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setSubText("\u200Fشیفت من")
+            .setSubText("\u200Fشیفت‌نگار")
             .setContentTitle(collapsedTitle)
             .setContentText(collapsedText)
             .setStyle(bigStyle)

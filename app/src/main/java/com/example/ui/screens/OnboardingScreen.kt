@@ -105,7 +105,7 @@ val OnboardingPages = listOf(
         pageIndex = 4,
         imageRes = R.drawable.onboarding_05_companion,
         title = "همه‌چیز تحت کنترل توست",
-        description = "با شیفت من، برنامه کاری و محاسباتت همیشه منظم و قابل مدیریت است."
+        description = "با شیفت‌نگار، برنامه کاری و محاسباتت همیشه منظم و قابل مدیریت است."
     )
 )
 
@@ -175,7 +175,7 @@ fun OnboardingScreen(
                         ) {}
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "شیفت من",
+                            text = "شیفت‌نگار",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,

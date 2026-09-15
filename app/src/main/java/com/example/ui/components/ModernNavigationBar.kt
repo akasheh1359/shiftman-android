@@ -345,7 +345,7 @@ fun ModernNavigationRail(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = AppIcons.DashboardNav,
-                            contentDescription = "شیفت من",
+                            contentDescription = "شیفت‌نگار",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -353,7 +353,7 @@ fun ModernNavigationRail(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "شیفت من",
+                    text = "شیفت‌نگار",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary

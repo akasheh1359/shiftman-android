@@ -160,7 +160,7 @@ fun WelcomeShiftDialog(
 
                                 Column {
                                     Text(
-                                        text = if (isInitialOnboarding) "به شیفت من خوش آمدید" else "تغییر نوع شیفت کاری",
+                                        text = if (isInitialOnboarding) "به شیفت‌نگار خوش آمدید" else "تغییر نوع شیفت کاری",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.onSurface,

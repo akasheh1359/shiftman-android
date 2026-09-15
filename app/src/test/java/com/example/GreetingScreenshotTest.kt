@@ -24,7 +24,7 @@ class GreetingScreenshotTest {
   fun greeting_screenshot() {
     composeTestRule.setContent {
       MyShiftTheme {
-        Text("اپلیکیشن شیفت من")
+        Text("اپلیکیشن شیفت‌نگار")
       }
     }
 

@@ -113,7 +113,7 @@ fun AppLockScreen(
                 if (activity != null) {
                     BiometricAuthHelper.authenticate(
                         activity = activity,
-                        title = "ورود به شیفت من",
+                        title = "ورود به شیفت‌نگار",
                         subtitle = "برای باز کردن برنامه اثر انگشت خود را لمس کنید",
                         negativeButtonText = "استفاده از رمز ورود",
                         onSuccess = {
@@ -186,7 +186,7 @@ fun AppLockScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Lock,
-                        contentDescription = "ورود به شیفت من",
+                        contentDescription = "ورود به شیفت‌نگار",
                         tint = if (isDark) Color(0xFF38BDF8) else primaryAccent,
                         modifier = Modifier.size(30.dp)
                     )
@@ -195,7 +195,7 @@ fun AppLockScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "ورود به شیفت من",
+                    text = "ورود به شیفت‌نگار",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = textPrimary,

@@ -36,7 +36,7 @@ object BiometricAuthHelper {
     fun authenticate(
         activity: FragmentActivity,
         title: String = "تأیید هویت با اثر انگشت",
-        subtitle: String = "برای ورود به برنامه شیفت من اثر انگشت خود را لمس کنید",
+        subtitle: String = "برای ورود به برنامه شیفت‌نگار اثر انگشت خود را لمس کنید",
         negativeButtonText: String = "استفاده از رمز ورود",
         onSuccess: () -> Unit,
         onError: (errorCode: Int, errString: CharSequence) -> Unit,

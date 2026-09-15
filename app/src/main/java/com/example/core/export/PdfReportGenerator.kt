@@ -168,7 +168,7 @@ object PdfReportGenerator {
                 // Right footer
                 footerTextPaint.textAlign = Paint.Align.RIGHT
                 canvas!!.drawText(
-                    "اپلیکیشن شیفت من | گزارش جامع نوبت‌کاری و کارکرد",
+                    "اپلیکیشن شیفت‌نگار | گزارش جامع نوبت‌کاری و کارکرد",
                     PAGE_WIDTH - MARGIN_X,
                     PAGE_HEIGHT - 22f,
                     footerTextPaint
@@ -260,7 +260,7 @@ object PdfReportGenerator {
         canvas!!.drawRoundRect(accentRect, 2f, 2f, accentBarPaint)
 
         canvas!!.drawText(
-            "گزارش جامع نوبت‌کاری و کارکرد | شیفت من",
+            "گزارش جامع نوبت‌کاری و کارکرد | شیفت‌نگار",
             PAGE_WIDTH - MARGIN_X - 18f,
             currentY + 28f,
             titlePaint
@@ -880,7 +880,7 @@ object PdfReportGenerator {
         val headerRect = RectF(MARGIN_X, MARGIN_X, PAGE_WIDTH - MARGIN_X, MARGIN_X + 60f)
         canvas.drawRoundRect(headerRect, 10f, 10f, headerBgPaint)
         canvas.drawText("برگه رسمی گزارش و رویدادهای شیفت کاری", PAGE_WIDTH - MARGIN_X - 16f, MARGIN_X + 25f, titlePaint)
-        canvas.drawText("اپلیکیشن نوبت‌کاری شیفت من • الگوی کاری: $patternName", PAGE_WIDTH - MARGIN_X - 16f, MARGIN_X + 44f, subTitlePaint)
+        canvas.drawText("اپلیکیشن نوبت‌کاری شیفت‌نگار • الگوی کاری: $patternName", PAGE_WIDTH - MARGIN_X - 16f, MARGIN_X + 44f, subTitlePaint)
 
         var curY = MARGIN_X + 75f
 

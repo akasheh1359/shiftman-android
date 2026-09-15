@@ -138,7 +138,7 @@ object ShiftNotificationManager {
 
         val notification = NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_SHIFT_REMINDERS)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("شیفت من")
+            .setContentTitle("شیفت‌نگار")
             .setContentText("اعلان‌ها با موفقیت فعال هستند.")
             .setStyle(NotificationCompat.BigTextStyle().bigText("سیستم یادآوری شیفت‌ها و رویدادهای کاری با موفقیت پیکربندی شد و فعال است."))
             .setColor(0xFF245447.toInt())

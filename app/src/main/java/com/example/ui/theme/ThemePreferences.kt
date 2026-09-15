@@ -15,7 +15,7 @@ enum class ThemeMode(val title: String) {
 enum class AppThemeStyle(val title: String, val subtitle: String) {
     GLASSY("تم شیشه‌ای", "نئون و کریستال"),
     LUXURY("تم لاکچری", "طلایی و لوکس"),
-    CLASSIC("تم کلاسیک", "پیش‌فرض شیفت من"),
+    CLASSIC("تم کلاسیک", "پیش‌فرض شیفت‌نگار"),
     HEAVY("تم سنگین", "تیتانیوم و سربی")
 }
 

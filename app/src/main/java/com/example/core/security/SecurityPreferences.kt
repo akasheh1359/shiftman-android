@@ -17,7 +17,7 @@ class SecurityPreferences private constructor(context: Context) {
 
     // --- Profile State Flows ---
     private val _userName = MutableStateFlow(
-        prefs.getString(KEY_USER_NAME, "کاربر شیفت من") ?: "کاربر شیفت من"
+        prefs.getString(KEY_USER_NAME, "کاربر شیفت‌نگار") ?: "کاربر شیفت‌نگار"
     )
     val userName: StateFlow<String> = _userName.asStateFlow()
 
@@ -90,7 +90,7 @@ class SecurityPreferences private constructor(context: Context) {
         phone: String = _phoneNumber.value,
         title: String = _jobTitle.value
     ) {
-        val cleanName = name.trim().ifEmpty { "کاربر شیفت من" }
+        val cleanName = name.trim().ifEmpty { "کاربر شیفت‌نگار" }
         _userName.value = cleanName
         _personnelCode.value = code.trim()
         _organizationName.value = org.trim()

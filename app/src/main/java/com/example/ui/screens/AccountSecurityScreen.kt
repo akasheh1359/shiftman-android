@@ -1848,7 +1848,7 @@ private fun PinManagementDialog(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "قفل خودکار با باز شدن شیفت من",
+                                    text = "قفل خودکار با باز شدن شیفت‌نگار",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

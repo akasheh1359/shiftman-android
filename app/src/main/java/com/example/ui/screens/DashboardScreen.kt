@@ -1129,7 +1129,7 @@ private fun DashboardHeader(
                         modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Text(
-                            text = userName.ifBlank { "کاربر شیفت من" },
+                            text = userName.ifBlank { "کاربر شیفت‌نگار" },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,

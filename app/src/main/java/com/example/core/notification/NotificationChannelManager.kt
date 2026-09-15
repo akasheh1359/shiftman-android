@@ -25,7 +25,7 @@ object NotificationChannelManager {
             // Channel 1: Shift Reminders
             val shiftChannel = NotificationChannel(
                 CHANNEL_ID_SHIFT_REMINDERS,
-                "یادآوری‌های شیفت من",
+                "یادآوری‌های شیفت‌نگار",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "یادآوری شیفت‌ها و رویدادهای کاری"

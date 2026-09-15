@@ -1423,7 +1423,7 @@ private fun shareSalarySummary(
 ) {
     val monthName = JalaliDate(year, month, 1).monthName
     val text = """
-        📊 خلاصه فیش حقوقی $monthName $year - اپلیکیشن شیفت من
+        📊 خلاصه فیش حقوقی $monthName $year - اپلیکیشن شیفت‌نگار
         
         🔹 حقوق پایه: ${SalaryFormatter.formatToman(result.baseSalary)}
         🔹 مجموع مزایا: ${SalaryFormatter.formatToman(result.totalAllowances)}
@@ -1436,7 +1436,7 @@ private fun shareSalarySummary(
         ----------------------------
         ✅ حقوق خالص قابل دریافت: ${SalaryFormatter.formatToman(result.netSalary)}
         
-        تولید شده توسط نرم‌افزار «شیفت من»
+        تولید شده توسط نرم‌افزار «شیفت‌نگار»
     """.trimIndent()
 
     val intent = Intent(Intent.ACTION_SEND).apply {
