@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.myshift.rnqtv"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = 2
+    versionName = "1.0.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -55,18 +55,12 @@ android {
 
       buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "true")
       buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "false")
-      buildConfigField("String", "BAZAAR_PACKAGE_NAME", "\"com.farsitel.bazaar\"")
-      buildConfigField("String", "BAZAAR_SKU_FULL_VERSION", "\"shiftman_full_version\"")
-      buildConfigField("String", "CAFE_BAZAAR_PRICE_TOMAN", "\"199000\"")
     }
     debug {
       signingConfig = signingConfigs.getByName("debug")
 
       buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "false")
       buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "true")
-      buildConfigField("String", "BAZAAR_PACKAGE_NAME", "\"com.farsitel.bazaar\"")
-      buildConfigField("String", "BAZAAR_SKU_FULL_VERSION", "\"shiftman_full_version\"")
-      buildConfigField("String", "CAFE_BAZAAR_PRICE_TOMAN", "\"0\"")
     }
   }
   compileOptions {

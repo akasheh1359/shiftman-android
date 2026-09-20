@@ -4,12 +4,12 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * BazaarBillingManager handles Cafe Bazaar In-App Billing (IAB) purchase verification and state
- * for Shift Man (شیفت من) in RELEASE mode.
+ * AppBillingManager handles app purchase verification and license state
+ * for Shift Negar (شیفت‌نگار) in RELEASE mode.
  */
-object BazaarBillingManager {
+object AppBillingManager {
 
-    private const val PREFS_NAME = "shift_man_bazaar_billing_prefs"
+    private const val PREFS_NAME = "shift_negar_billing_prefs"
     private const val KEY_FULL_VERSION_PURCHASED = "key_full_version_purchased"
     private const val KEY_PURCHASE_TOKEN = "key_purchase_token"
 
@@ -28,7 +28,7 @@ object BazaarBillingManager {
     }
 
     /**
-     * Saves verified purchase state after successful Cafe Bazaar transaction.
+     * Saves verified purchase state after successful license transaction.
      */
     fun setPurchaseVerified(context: Context, purchased: Boolean, token: String = "") {
         getPrefs(context).edit()
@@ -38,13 +38,12 @@ object BazaarBillingManager {
     }
 
     /**
-     * Cafe Bazaar Product ID (SKU) for Shift Man Full Version.
+     * Product ID (SKU) for Full Version.
      */
     const val SKU_FULL_VERSION = "shiftman_full_version"
 
     /**
-     * Cafe Bazaar product price constant in Toman (۱۹۹٬۰۰۰ تومان).
-     * The actual charge is processed by Cafe Bazaar's payment gateway.
+     * Product price constant in Toman (۱۹۹٬۰۰۰ تومان).
      */
-    const val BAZAAR_PRODUCT_PRICE_TOMAN = 199_000
+    const val APP_PRODUCT_PRICE_TOMAN = 199_000
 }

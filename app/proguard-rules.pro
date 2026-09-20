@@ -1,4 +1,4 @@
-# ProGuard / R8 Rules for Release & CafeBazaar Readiness
+# ProGuard / R8 Rules for Release Readiness
 
 # Keep Room database and DAOs
 -keep class androidx.room.RoomDatabase { *; }
