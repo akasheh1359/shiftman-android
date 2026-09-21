@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.core.licensing.LicenseManager
+import com.example.ui.components.TrialBannerCard
+import com.example.ui.components.PurchaseDialog
 import com.example.ui.theme.isAppInDarkTheme
 
 import android.Manifest
@@ -193,6 +196,10 @@ fun SettingsScreen(
     var restoredItemsCount by remember { mutableStateOf(0) }
     var restoreJsonInput by remember { mutableStateOf("") }
 
+    // Licensing & Trial States
+    var showPurchaseDialog by remember { mutableStateOf(false) }
+    var licenseInfo by remember { mutableStateOf(LicenseManager.getLicenseInfo(context)) }
+
     // About & Features Showcase
     var showAboutFeaturesDialog by remember { mutableStateOf(false) }
 
@@ -281,6 +288,13 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+
+        // Licensing & Trial Status Banner
+        TrialBannerCard(
+            licenseInfo = licenseInfo,
+            onOpenPurchaseDialog = { showPurchaseDialog = true },
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
 
         val securityPrefs = remember { SecurityPreferences.getInstance(context) }
         val isPinEnabled by securityPrefs.isPinEnabled.collectAsState()
@@ -460,6 +474,16 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    // 0. Modal Dialog: License Purchase
+    if (showPurchaseDialog) {
+        PurchaseDialog(
+            onDismissRequest = { showPurchaseDialog = false },
+            onPurchaseSuccess = {
+                licenseInfo = LicenseManager.getLicenseInfo(context)
+            }
+        )
     }
 
     // 3. Modal Dialog: Notification Settings

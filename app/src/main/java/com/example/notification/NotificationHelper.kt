@@ -46,7 +46,7 @@ object NotificationHelper {
         )
 
         return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setSubText("\u200Fشیفت‌نگار")
             .setContentTitle(collapsedTitle)
             .setContentText("\u200Fدر حال بروزرسانی اطلاعات شیفت...")
@@ -161,7 +161,7 @@ object NotificationHelper {
         }
 
         return NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_PERSISTENT)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setSubText("\u200Fشیفت‌نگار")
             .setContentTitle(collapsedTitle)
             .setContentText(collapsedText)

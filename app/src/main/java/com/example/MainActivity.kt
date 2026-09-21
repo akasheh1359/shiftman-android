@@ -27,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.core.licensing.LicenseManager
 import com.example.core.shift.GenericPresetType
 import com.example.ui.components.MainNavItems
 import com.example.ui.components.ModernBottomNavigationBar
@@ -90,6 +91,11 @@ class MainActivity : FragmentActivity() {
 
 @Composable
 fun ShiftManApp(viewModel: MainViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        LicenseManager.syncTrialWithServer(context)
+    }
+
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Dashboard.route

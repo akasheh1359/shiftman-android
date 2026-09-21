@@ -22,9 +22,9 @@ object AppBillingManager {
      */
     fun isPurchaseVerified(context: Context): Boolean {
         if (LicenseManager.isDebugBuild) {
-            return true
+            return getPrefs(context).getBoolean(KEY_FULL_VERSION_PURCHASED, false)
         }
-        return getPrefs(context).getBoolean(KEY_FULL_VERSION_PURCHASED, true)
+        return getPrefs(context).getBoolean(KEY_FULL_VERSION_PURCHASED, false)
     }
 
     /**

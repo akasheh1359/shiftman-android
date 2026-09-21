@@ -57,7 +57,7 @@ object ShiftNotificationManager {
         }
 
         val notification = NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_SHIFT_REMINDERS)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -102,7 +102,7 @@ object ShiftNotificationManager {
         val body = if (taskDescription.isNotBlank()) taskDescription else "زمان انجام این وظیفه کاری فرا رسیده است."
 
         val notification = NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_TASKS)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("📋 یادآوری کار: $taskTitle")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -137,7 +137,7 @@ object ShiftNotificationManager {
         )
 
         val notification = NotificationCompat.Builder(context, NotificationChannelManager.CHANNEL_ID_SHIFT_REMINDERS)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("شیفت‌نگار")
             .setContentText("اعلان‌ها با موفقیت فعال هستند.")
             .setStyle(NotificationCompat.BigTextStyle().bigText("سیستم یادآوری شیفت‌ها و رویدادهای کاری با موفقیت پیکربندی شد و فعال است."))

@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.core.licensing.LicenseManager
+import com.example.ui.components.PurchaseDialog
 import com.example.ui.theme.isAppInDarkTheme
 
 import android.content.Context
@@ -2453,6 +2455,7 @@ private fun ShiftLogbookTabContent(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showPurchaseDialog by remember { mutableStateOf(false) }
     var reportToDelete by remember { mutableStateOf<ShiftReportEntity?>(null) }
     var isExportingAll by remember { mutableStateOf(false) }
     var exportingSingleId by remember { mutableStateOf<Long?>(null) }
@@ -2502,6 +2505,15 @@ private fun ShiftLogbookTabContent(
                 OutlinedButton(onClick = { reportToDelete = null }) {
                     Text("انصراف")
                 }
+            }
+        )
+    }
+
+    if (showPurchaseDialog) {
+        PurchaseDialog(
+            onDismissRequest = { showPurchaseDialog = false },
+            onPurchaseSuccess = {
+                Toast.makeText(context, "ارتقا با موفقیت انجام شد. می‌توانید خروجی دریافت کنید.", Toast.LENGTH_SHORT).show()
             }
         )
     }
