@@ -1,4 +1,6 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.zip.*
+import java.io.*
 
 plugins {
   alias(libs.plugins.android.application)
@@ -21,6 +23,10 @@ android {
     versionName = "1.0.1"
     multiDexEnabled = true
     multiDexKeepProguard = file("maindex-rules.pro")
+
+    manifestPlaceholders["marketApplicationId"] = "ir.mservices.market"
+    manifestPlaceholders["marketBindAddress"] = "ir.mservices.market.InAppBillingService.BIND"
+    manifestPlaceholders["marketPermission"] = "ir.mservices.market.BILLING"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -141,6 +147,40 @@ dependencies {
   implementation(libs.okhttp)
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
+  implementation(libs.poolakey)
+
+  val myketCleanJarFile = layout.buildDirectory.file("myket-cleaned/myket-billing-client-cleaned.jar")
+  val cleanMyketBillingJar = tasks.register("cleanMyketBillingJar") {
+    notCompatibleWithConfigurationCache("Cleans duplicate classes from Myket AAR at build time")
+    outputs.file(myketCleanJarFile)
+    doLast {
+      val myketConfig = configurations.detachedConfiguration(dependencies.create("com.github.myketstore:myket-billing-client:1.19"))
+      val aarFile = myketConfig.files.first { it.name.endsWith(".aar") }
+      val outFile = myketCleanJarFile.get().asFile
+      outFile.parentFile.mkdirs()
+
+      ZipFile(aarFile).use { aarZip ->
+        val classesEntry = aarZip.getEntry("classes.jar") ?: error("classes.jar not found in Myket AAR")
+        aarZip.getInputStream(classesEntry).use { classesStream ->
+          ZipInputStream(classesStream).use { zipIn ->
+            ZipOutputStream(FileOutputStream(outFile)).use { zipOut ->
+              var entry: ZipEntry? = zipIn.nextEntry
+              while (entry != null) {
+                val entryName = entry.name
+                if (!entryName.startsWith("com/android/vending/billing/")) {
+                  zipOut.putNextEntry(ZipEntry(entryName))
+                  zipIn.copyTo(zipOut)
+                  zipOut.closeEntry()
+                }
+                entry = zipIn.nextEntry
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  implementation(files(myketCleanJarFile) { builtBy(cleanMyketBillingJar) })
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

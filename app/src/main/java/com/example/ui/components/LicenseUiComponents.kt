@@ -246,10 +246,18 @@ fun PurchaseDialog(
                     onClick = {
                         val provider = PaymentManager.getProvider(StoreType.CAFE_BAZAAR)
                         provider?.launchPurchaseFlow(context) { result ->
-                            if (result.status == PaymentResultStatus.SUCCESS) {
-                                Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
-                                onPurchaseSuccess()
-                                onDismissRequest()
+                            when (result.status) {
+                                PaymentResultStatus.SUCCESS -> {
+                                    Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
+                                    onPurchaseSuccess()
+                                    onDismissRequest()
+                                }
+                                PaymentResultStatus.CANCELLED -> {
+                                    Toast.makeText(context, "خرید توسط کاربر لغو شد.", Toast.LENGTH_SHORT).show()
+                                }
+                                else -> {
+                                    Toast.makeText(context, result.message ?: "خطا در فرآیند خرید کافه‌بازار", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     },
@@ -279,10 +287,18 @@ fun PurchaseDialog(
                     onClick = {
                         val provider = PaymentManager.getProvider(StoreType.MYKET)
                         provider?.launchPurchaseFlow(context) { result ->
-                            if (result.status == PaymentResultStatus.SUCCESS) {
-                                Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
-                                onPurchaseSuccess()
-                                onDismissRequest()
+                            when (result.status) {
+                                PaymentResultStatus.SUCCESS -> {
+                                    Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
+                                    onPurchaseSuccess()
+                                    onDismissRequest()
+                                }
+                                PaymentResultStatus.CANCELLED -> {
+                                    Toast.makeText(context, "خرید توسط کاربر لغو شد.", Toast.LENGTH_SHORT).show()
+                                }
+                                else -> {
+                                    Toast.makeText(context, result.message ?: "خطا در فرآیند خرید مایکت", Toast.LENGTH_LONG).show()
+                                }
                             }
                         }
                     },
@@ -309,13 +325,26 @@ fun PurchaseDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            isRestoring = true
-                            LicenseManager.restorePurchase(context, StoreType.CAFE_BAZAAR) { success, msg ->
-                                isRestoring = false
-                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                                if (success) {
-                                    onPurchaseSuccess()
-                                    onDismissRequest()
+                            if (!isRestoring) {
+                                isRestoring = true
+                                LicenseManager.restorePurchase(context, StoreType.CAFE_BAZAAR) { bazaarSuccess, bazaarMsg ->
+                                    if (bazaarSuccess) {
+                                        isRestoring = false
+                                        Toast.makeText(context, bazaarMsg, Toast.LENGTH_LONG).show()
+                                        onPurchaseSuccess()
+                                        onDismissRequest()
+                                    } else {
+                                        LicenseManager.restorePurchase(context, StoreType.MYKET) { myketSuccess, myketMsg ->
+                                            isRestoring = false
+                                            if (myketSuccess) {
+                                                Toast.makeText(context, myketMsg, Toast.LENGTH_LONG).show()
+                                                onPurchaseSuccess()
+                                                onDismissRequest()
+                                            } else {
+                                                Toast.makeText(context, bazaarMsg, Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }

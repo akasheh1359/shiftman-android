@@ -2,6 +2,7 @@ package com.example.core.licensing
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import com.example.BuildConfig
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -337,15 +338,20 @@ object LicenseManager {
         store: StoreType,
         purchaseToken: String,
         productId: String,
+        originalJson: String = "",
+        signature: String = "",
         onResult: (Boolean, String) -> Unit
     ) {
         executor.execute {
             try {
+                Log.d("ShiftNeghar_Verify", "Server verification initiated: store=${store.name}, tokenLen=${purchaseToken.length}, productId=$productId, hasJson=${originalJson.isNotEmpty()}, hasSig=${signature.isNotEmpty()}")
                 val prefs = getPrefs(context)
                 var accessToken = prefs.getString("key_supabase_access_token", null)
                 if (accessToken.isNull_or_blank()) {
+                    Log.d("ShiftNeghar_Verify", "No cached accessToken found. Performing anon signup...")
                     accessToken = performAnonymousAuth()
                 }
+                Log.d("ShiftNeghar_Verify", "AccessToken available: ${!accessToken.isNull_or_blank()}")
 
                 val url = URL(SupabaseBackendConfig.ENDPOINT_VERIFY_PURCHASE)
                 val connection = url.openConnection() as HttpURLConnection
@@ -358,31 +364,50 @@ object LicenseManager {
                 }
 
                 val installId = getInstallationId(context)
-                val body = "{\"installation_id\":\"$installId\",\"store\":\"${store.name}\",\"purchase_token\":\"$purchaseToken\",\"product_id\":\"$productId\"}"
+                val jsonPayload = org.json.JSONObject().apply {
+                    put("installation_id", installId)
+                    put("store", store.name)
+                    put("purchase_token", purchaseToken)
+                    put("product_id", productId)
+                    if (originalJson.isNotEmpty()) put("original_json", originalJson)
+                    if (signature.isNotEmpty()) put("signature", signature)
+                }
+                val body = jsonPayload.toString()
+                Log.d("ShiftNeghar_Verify", "Sending payload to ${SupabaseBackendConfig.ENDPOINT_VERIFY_PURCHASE}")
+
                 connection.doOutput = true
                 connection.outputStream.use { os ->
                     os.write(body.toByteArray(Charsets.UTF_8))
                 }
 
-                if (connection.responseCode in 200..299) {
+                val responseCode = connection.responseCode
+                Log.d("ShiftNeghar_Verify", "Server HTTP response code: $responseCode")
+
+                if (responseCode in 200..299) {
                     val responseText = connection.inputStream.bufferedReader().use { it.readText() }
                     connection.disconnect()
+                    Log.d("ShiftNeghar_Verify", "Server HTTP response body: $responseText")
 
                     val json = org.json.JSONObject(responseText)
                     val isVerified = json.optBoolean("verified", false)
                     val msg = json.optString("message", if (isVerified) "خرید با موفقیت تایید شد." else "تایید خرید ناموفق بود.")
 
                     if (isVerified) {
+                        Log.d("ShiftNeghar_Verify", "Purchase verified successfully by server!")
                         setProPurchased(context, store, purchaseToken)
                         onResult(true, msg)
                     } else {
+                        Log.e("ShiftNeghar_Verify", "Server returned verified=false with message: $msg")
                         onResult(false, msg)
                     }
                 } else {
+                    val errorStreamText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
                     connection.disconnect()
-                    onResult(false, "پاسخ معتبری از سرور دریافت نشد.")
+                    Log.e("ShiftNeghar_Verify", "Server HTTP error $responseCode: $errorStreamText")
+                    onResult(false, "پاسخ معتبری از سرور دریافت نشد ($responseCode).")
                 }
             } catch (e: Exception) {
+                Log.e("ShiftNeghar_Verify", "Exception in verifyPurchaseWithServer", e)
                 onResult(false, "خطا در برقراری ارتباط با سرور تایید خرید.")
             }
         }
@@ -427,9 +452,8 @@ object LicenseManager {
         val provider = PaymentManager.getProvider(store)
         if (provider != null) {
             provider.restorePurchase(context) { result ->
-                if (result.status == PaymentResultStatus.SUCCESS || result.status == PaymentResultStatus.ALREADY_OWNED) {
-                    setProPurchased(context, store, result.purchaseToken ?: "restored_token")
-                    onResult(true, "خرید نسخه کامل با موفقیت بازیابی شد.")
+                if (result.status == PaymentResultStatus.SUCCESS) {
+                    onResult(true, result.message ?: "خرید نسخه کامل با موفقیت بازیابی شد.")
                 } else {
                     onResult(false, result.message ?: "خریدی برای این حساب کاربری یافت نشد.")
                 }

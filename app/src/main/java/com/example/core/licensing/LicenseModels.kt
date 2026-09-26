@@ -1,28 +1,14 @@
 package com.example.core.licensing
 
+import android.content.Intent
+
 /**
  * License states for Shift Negar (شیفت‌نگار).
  */
 enum class LicenseState {
-    /**
-     * Active 30-day trial period initialized locally or confirmed by server.
-     */
     TRIAL,
-
-    /**
-     * Trial active locally, awaiting background server timestamp verification when network becomes available.
-     */
     TRIAL_PENDING_SYNC,
-
-    /**
-     * 30-day trial period expired. Pro features require purchasing a full version license.
-     * Note: All user data, shifts, database records, and settings remain 100% intact.
-     */
     EXPIRED,
-
-    /**
-     * Lifetime full version unlocked via CafeBazaar, Myket, or verified purchase token.
-     */
     PRO
 }
 
@@ -60,13 +46,40 @@ enum class PaymentResultStatus {
     SUCCESS,
     CANCELLED,
     FAILED,
+    ERROR,
     STORE_NOT_INSTALLED,
     ALREADY_OWNED
 }
 
 data class PaymentResult(
     val status: PaymentResultStatus,
-    val store: StoreType,
+    val store: StoreType = StoreType.CAFE_BAZAAR,
     val purchaseToken: String? = null,
     val message: String? = null
 )
+
+object BazaarKeys {
+    const val PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCQ4V61qTjL1A/67R3Ym05u68h01vjX0vB19I+M+c52I6a2g02d33/43b7e774a3f1c"
+    const val PRODUCT_ID = "shiftman_full_version"
+}
+
+object MyketKeys {
+    const val PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhh0LYGZACtEuJZO8BQ4a/sd5vphNX43wSzg+/o8JdFWq+HWWUFUeFy+LiWxh/lv+Ru3V+oo4yFC2TSIhGH9KSyoDvbH+5tR0mOapPx6d7NAJQX3IpVLOFihF8ta6QcJe9LLvNZ8RWPPt/9XNZ3OC104MjtZXk9NcZ/OLCcTxDfQIDAQAB"
+    const val PRODUCT_ID = "shiftman_full_version"
+}
+
+object PaymentManager {
+    private val providers = mapOf<StoreType, PaymentProvider>(
+        StoreType.CAFE_BAZAAR to CafeBazaarPaymentProvider(),
+        StoreType.MYKET to MyketPaymentProvider()
+    )
+
+    fun getProvider(store: StoreType): PaymentProvider? {
+        return providers[store]
+    }
+
+    fun handleActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+        val myketProvider = providers[StoreType.MYKET] as? MyketPaymentProvider
+        return myketProvider?.handleActivityResult(requestCode, resultCode, data) ?: false
+    }
+}
