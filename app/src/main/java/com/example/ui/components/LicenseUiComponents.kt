@@ -241,82 +241,11 @@ fun PurchaseDialog(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Cafe Bazaar Button
-                Button(
-                    onClick = {
-                        val provider = PaymentManager.getProvider(StoreType.CAFE_BAZAAR)
-                        provider?.launchPurchaseFlow(context) { result ->
-                            when (result.status) {
-                                PaymentResultStatus.SUCCESS -> {
-                                    Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
-                                    onPurchaseSuccess()
-                                    onDismissRequest()
-                                }
-                                PaymentResultStatus.CANCELLED -> {
-                                    Toast.makeText(context, "خرید توسط کاربر لغو شد.", Toast.LENGTH_SHORT).show()
-                                }
-                                else -> {
-                                    Toast.makeText(context, result.message ?: "خطا در فرآیند خرید کافه‌بازار", Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF0284C7),
-                        contentColor = Color.White
-                    )
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.Default.ShoppingBag, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("خرید از کافه‌بازار (۱۹۹,۰۰۰ تومان)", fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Myket Button
-                OutlinedButton(
-                    onClick = {
-                        val provider = PaymentManager.getProvider(StoreType.MYKET)
-                        provider?.launchPurchaseFlow(context) { result ->
-                            when (result.status) {
-                                PaymentResultStatus.SUCCESS -> {
-                                    Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
-                                    onPurchaseSuccess()
-                                    onDismissRequest()
-                                }
-                                PaymentResultStatus.CANCELLED -> {
-                                    Toast.makeText(context, "خرید توسط کاربر لغو شد.", Toast.LENGTH_SHORT).show()
-                                }
-                                else -> {
-                                    Toast.makeText(context, result.message ?: "خطا در فرآیند خرید مایکت", Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(width = 1.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(Icons.Default.Store, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("خرید از مایکت (۱۹۹,۰۰۰ تومان)", fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                StorePurchaseOptions(
+                    context = context,
+                    onPurchaseSuccess = onPurchaseSuccess,
+                    onDismissRequest = onDismissRequest
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -327,23 +256,12 @@ fun PurchaseDialog(
                         .clickable {
                             if (!isRestoring) {
                                 isRestoring = true
-                                LicenseManager.restorePurchase(context, StoreType.CAFE_BAZAAR) { bazaarSuccess, bazaarMsg ->
-                                    if (bazaarSuccess) {
-                                        isRestoring = false
-                                        Toast.makeText(context, bazaarMsg, Toast.LENGTH_LONG).show()
+                                restoreStorePurchase(context) { success, msg ->
+                                    isRestoring = false
+                                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                    if (success) {
                                         onPurchaseSuccess()
                                         onDismissRequest()
-                                    } else {
-                                        LicenseManager.restorePurchase(context, StoreType.MYKET) { myketSuccess, myketMsg ->
-                                            isRestoring = false
-                                            if (myketSuccess) {
-                                                Toast.makeText(context, myketMsg, Toast.LENGTH_LONG).show()
-                                                onPurchaseSuccess()
-                                                onDismissRequest()
-                                            } else {
-                                                Toast.makeText(context, bazaarMsg, Toast.LENGTH_LONG).show()
-                                            }
-                                        }
                                     }
                                 }
                             }

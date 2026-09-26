@@ -31,6 +31,18 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  flavorDimensions += "store"
+
+  productFlavors {
+    create("bazaar") {
+      dimension = "store"
+    }
+
+    create("myket") {
+      dimension = "store"
+    }
+  }
+
   signingConfigs {
     create("release") {
       val keystorePath = System.getenv("KEYSTORE_PATH")
@@ -147,7 +159,7 @@ dependencies {
   implementation(libs.okhttp)
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
-  implementation(libs.poolakey)
+  "bazaarImplementation"(libs.poolakey)
 
   val myketCleanJarFile = layout.buildDirectory.file("myket-cleaned/myket-billing-client-cleaned.jar")
   val cleanMyketBillingJar = tasks.register("cleanMyketBillingJar") {
@@ -180,7 +192,7 @@ dependencies {
       }
     }
   }
-  implementation(files(myketCleanJarFile) { builtBy(cleanMyketBillingJar) })
+  "myketImplementation"(libs.myket.billing)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

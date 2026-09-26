@@ -68,18 +68,3 @@ object MyketKeys {
     const val PRODUCT_ID = "shiftman_full_version"
 }
 
-object PaymentManager {
-    private val providers = mapOf<StoreType, PaymentProvider>(
-        StoreType.CAFE_BAZAAR to CafeBazaarPaymentProvider(),
-        StoreType.MYKET to MyketPaymentProvider()
-    )
-
-    fun getProvider(store: StoreType): PaymentProvider? {
-        return providers[store]
-    }
-
-    fun handleActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        val myketProvider = providers[StoreType.MYKET] as? MyketPaymentProvider
-        return myketProvider?.handleActivityResult(requestCode, resultCode, data) ?: false
-    }
-}
