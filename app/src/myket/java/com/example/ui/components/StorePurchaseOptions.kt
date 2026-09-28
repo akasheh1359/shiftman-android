@@ -32,18 +32,34 @@ fun StorePurchaseOptions(
         onClick = {
             val provider = PaymentManager.getProvider(StoreType.MYKET)
             provider?.launchPurchaseFlow(context) { result ->
-                when (result.status) {
-                    PaymentResultStatus.SUCCESS -> {
-                        Toast.makeText(context, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
-                        onPurchaseSuccess()
-                        onDismissRequest()
+                try {
+                    when (result.status) {
+                        PaymentResultStatus.SUCCESS -> {
+                            try {
+                                Toast.makeText(context.applicationContext, "خرید نسخه کامل با موفقیت انجام شد.", Toast.LENGTH_LONG).show()
+                            } catch (e: Throwable) {
+                                android.util.Log.e("StorePurchaseOptions", "Toast error", e)
+                            }
+                            onPurchaseSuccess()
+                            onDismissRequest()
+                        }
+                        PaymentResultStatus.CANCELLED -> {
+                            try {
+                                Toast.makeText(context.applicationContext, "خرید توسط کاربر لغو شد.", Toast.LENGTH_SHORT).show()
+                            } catch (e: Throwable) {
+                                android.util.Log.e("StorePurchaseOptions", "Toast error", e)
+                            }
+                        }
+                        else -> {
+                            try {
+                                Toast.makeText(context.applicationContext, result.message ?: "خطا در فرآیند خرید مایکت", Toast.LENGTH_LONG).show()
+                            } catch (e: Throwable) {
+                                android.util.Log.e("StorePurchaseOptions", "Toast error", e)
+                            }
+                        }
                     }
-                    PaymentResultStatus.CANCELLED -> {
-                        Toast.makeText(context, "خرید توسط کاربر لغو شد.", Toast.LENGTH_SHORT).show()
-                    }
-                    else -> {
-                        Toast.makeText(context, result.message ?: "خطا در فرآیند خرید مایکت", Toast.LENGTH_LONG).show()
-                    }
+                } catch (t: Throwable) {
+                    android.util.Log.e("StorePurchaseOptions", "Error handling payment result", t)
                 }
             }
         },

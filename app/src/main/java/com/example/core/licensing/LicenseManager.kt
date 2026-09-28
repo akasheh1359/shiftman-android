@@ -8,6 +8,9 @@ import java.util.UUID
 import java.util.concurrent.Executors
 import java.net.HttpURLConnection
 import java.net.URL
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Central License & Trial Manager for Shift Negar (شیفت‌نگار).
@@ -342,33 +345,55 @@ object LicenseManager {
         signature: String = "",
         onResult: (Boolean, String) -> Unit
     ) {
+        val appContext = context.applicationContext ?: context
+        val mainHandler = Handler(Looper.getMainLooper())
+        val callbackDispatched = AtomicBoolean(false)
+
+        fun dispatchResult(success: Boolean, message: String) {
+            if (callbackDispatched.compareAndSet(false, true)) {
+                mainHandler.post {
+                    try {
+                        onResult(success, message)
+                    } catch (t: Throwable) {
+                        Log.e("ShiftNeghar_Verify", "Error executing onResult callback", t)
+                    }
+                }
+            }
+        }
+
         executor.execute {
             try {
                 Log.d("ShiftNeghar_Verify", "Server verification initiated: store=${store.name}, tokenLen=${purchaseToken.length}, productId=$productId, hasJson=${originalJson.isNotEmpty()}, hasSig=${signature.isNotEmpty()}")
-                val prefs = getPrefs(context)
+                val prefs = getPrefs(appContext)
                 var accessToken = prefs.getString("key_supabase_access_token", null)
                 if (accessToken.isNull_or_blank()) {
                     Log.d("ShiftNeghar_Verify", "No cached accessToken found. Performing anon signup...")
                     accessToken = performAnonymousAuth()
+                    if (!accessToken.isNull_or_blank()) {
+                        prefs.edit().putString("key_supabase_access_token", accessToken).apply()
+                    }
                 }
                 Log.d("ShiftNeghar_Verify", "AccessToken available: ${!accessToken.isNull_or_blank()}")
 
                 val url = URL(SupabaseBackendConfig.ENDPOINT_VERIFY_PURCHASE)
                 val connection = url.openConnection() as HttpURLConnection
-                connection.connectTimeout = 6000
-                connection.readTimeout = 6000
+                connection.connectTimeout = 8000
+                connection.readTimeout = 8000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
                 if (!accessToken.isNull_or_blank()) {
                     connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 }
 
-                val installId = getInstallationId(context)
+                val installId = getInstallationId(appContext)
                 val jsonPayload = org.json.JSONObject().apply {
                     put("installation_id", installId)
                     put("store", store.name)
+                    put("purchase_store", store.name)
                     put("purchase_token", purchaseToken)
+                    put("token", purchaseToken)
                     put("product_id", productId)
+                    put("sku", productId)
                     if (originalJson.isNotEmpty()) put("original_json", originalJson)
                     if (signature.isNotEmpty()) put("signature", signature)
                 }
@@ -389,26 +414,29 @@ object LicenseManager {
                     Log.d("ShiftNeghar_Verify", "Server HTTP response body: $responseText")
 
                     val json = org.json.JSONObject(responseText)
-                    val isVerified = json.optBoolean("verified", false)
+                    val isVerified = json.optBoolean("verified", false) ||
+                                     json.optBoolean("success", false) ||
+                                     json.optString("purchase_status", "").equals("PRO", ignoreCase = true) ||
+                                     json.optString("status", "").equals("PRO", ignoreCase = true)
                     val msg = json.optString("message", if (isVerified) "خرید با موفقیت تایید شد." else "تایید خرید ناموفق بود.")
 
                     if (isVerified) {
                         Log.d("ShiftNeghar_Verify", "Purchase verified successfully by server!")
-                        setProPurchased(context, store, purchaseToken)
-                        onResult(true, msg)
+                        setProPurchased(appContext, store, purchaseToken)
+                        dispatchResult(true, msg)
                     } else {
                         Log.e("ShiftNeghar_Verify", "Server returned verified=false with message: $msg")
-                        onResult(false, msg)
+                        dispatchResult(false, msg)
                     }
                 } else {
                     val errorStreamText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
                     connection.disconnect()
                     Log.e("ShiftNeghar_Verify", "Server HTTP error $responseCode: $errorStreamText")
-                    onResult(false, "پاسخ معتبری از سرور دریافت نشد ($responseCode).")
+                    dispatchResult(false, "پاسخ معتبری از سرور دریافت نشد ($responseCode).")
                 }
             } catch (e: Exception) {
                 Log.e("ShiftNeghar_Verify", "Exception in verifyPurchaseWithServer", e)
-                onResult(false, "خطا در برقراری ارتباط با سرور تایید خرید.")
+                dispatchResult(false, "خطا در برقراری ارتباط با سرور تایید خرید.")
             }
         }
     }

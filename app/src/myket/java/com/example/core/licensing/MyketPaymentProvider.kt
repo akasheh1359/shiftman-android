@@ -84,49 +84,76 @@ class MyketPaymentProvider : PaymentProvider {
             onReady = { helper ->
                 try {
                     val purchaseListener = IabHelper.OnIabPurchaseFinishedListener { result: IabResult?, purchase: Purchase? ->
-                        if (result != null && result.isSuccess && purchase != null) {
-                            Log.d(TAG, "Myket purchase succeeded: orderId=${purchase.orderId}, token=${purchase.token}")
-                            LicenseManager.verifyPurchaseWithServer(
-                                context = context,
-                                store = storeType,
-                                purchaseToken = purchase.token,
-                                productId = skuFullVersion,
-                                originalJson = purchase.originalJson ?: "",
-                                signature = purchase.signature ?: ""
-                            ) { isVerified, verifyMsg ->
-                                if (isVerified) {
-                                    onResult(
-                                        PaymentResult(
-                                            status = PaymentResultStatus.SUCCESS,
-                                            store = storeType,
-                                            purchaseToken = purchase.token,
-                                            message = "خرید نسخه کامل از مایکت با موفقیت انجام شد."
-                                        )
-                                    )
-                                } else {
-                                    onResult(
-                                        PaymentResult(
-                                            status = PaymentResultStatus.ERROR,
-                                            store = storeType,
-                                            purchaseToken = purchase.token,
-                                            message = verifyMsg ?: "تأیید خرید با سرور ناموفق بود."
-                                        )
-                                    )
+                        try {
+                            if (result != null && result.isSuccess && purchase != null) {
+                                val token = purchase.token ?: ""
+                                Log.d(TAG, "Myket purchase succeeded: orderId=${purchase.orderId}, token=$token")
+                                LicenseManager.verifyPurchaseWithServer(
+                                    context = context.applicationContext,
+                                    store = storeType,
+                                    purchaseToken = token,
+                                    productId = skuFullVersion,
+                                    originalJson = purchase.originalJson ?: "",
+                                    signature = purchase.signature ?: ""
+                                ) { isVerified, verifyMsg ->
+                                    val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                                    mainHandler.post {
+                                        try {
+                                            if (isVerified) {
+                                                onResult(
+                                                    PaymentResult(
+                                                        status = PaymentResultStatus.SUCCESS,
+                                                        store = storeType,
+                                                        purchaseToken = token,
+                                                        message = "خرید نسخه کامل از مایکت با موفقیت انجام شد."
+                                                    )
+                                                )
+                                            } else {
+                                                onResult(
+                                                    PaymentResult(
+                                                        status = PaymentResultStatus.ERROR,
+                                                        store = storeType,
+                                                        purchaseToken = token,
+                                                        message = verifyMsg ?: "تأیید خرید با سرور ناموفق بود."
+                                                    )
+                                                )
+                                            }
+                                        } catch (t: Throwable) {
+                                            Log.e(TAG, "Error executing purchase verify onResult", t)
+                                        }
+                                    }
+                                }
+                            } else {
+                                val response = result?.response ?: -1
+                                val msg = result?.message ?: "خرید با خطا مواجه شد."
+                                Log.e(TAG, "Myket purchase failed: response=$response, msg=$msg")
+                                val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                                mainHandler.post {
+                                    try {
+                                        when (response) {
+                                            IabHelper.IABHELPER_USER_CANCELLED, IabHelper.BILLING_RESPONSE_RESULT_USER_CANCELED -> {
+                                                onResult(PaymentResult(PaymentResultStatus.CANCELLED, storeType, null, "خرید توسط کاربر لغو شد."))
+                                            }
+                                            IabHelper.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED -> {
+                                                restorePurchase(context, onResult)
+                                            }
+                                            else -> {
+                                                onResult(PaymentResult(PaymentResultStatus.FAILED, storeType, null, msg))
+                                            }
+                                        }
+                                    } catch (t: Throwable) {
+                                        Log.e(TAG, "Error executing failure onResult", t)
+                                    }
                                 }
                             }
-                        } else {
-                            val response = result?.response ?: -1
-                            val msg = result?.message ?: "خرید با خطا مواجه شد."
-                            Log.e(TAG, "Myket purchase failed: response=$response, msg=$msg")
-                            when (response) {
-                                IabHelper.IABHELPER_USER_CANCELLED, IabHelper.BILLING_RESPONSE_RESULT_USER_CANCELED -> {
-                                    onResult(PaymentResult(PaymentResultStatus.CANCELLED, storeType, null, "خرید توسط کاربر لغو شد."))
-                                }
-                                IabHelper.BILLING_RESPONSE_RESULT_ITEM_ALREADY_OWNED -> {
-                                    restorePurchase(context, onResult)
-                                }
-                                else -> {
-                                    onResult(PaymentResult(PaymentResultStatus.FAILED, storeType, null, msg))
+                        } catch (t: Throwable) {
+                            Log.e(TAG, "Exception in Myket purchaseListener", t)
+                            val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                            mainHandler.post {
+                                try {
+                                    onResult(PaymentResult(PaymentResultStatus.ERROR, storeType, null, t.message ?: "خطا در پردازش نتیجه خرید"))
+                                } catch (e: Throwable) {
+                                    Log.e(TAG, "Error executing fallback onResult", e)
                                 }
                             }
                         }
