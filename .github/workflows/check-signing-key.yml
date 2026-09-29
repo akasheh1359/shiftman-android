@@ -1,0 +1,22 @@
+name: Check Signing Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check release certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/keystore"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/keystore/release.keystore"
+
+          keytool -list -v \
+            -keystore "$RUNNER_TEMP/keystore/release.keystore" \
+            -storepass "$STORE_PASSWORD" \
+            | grep -E "Alias name:|SHA256:"
