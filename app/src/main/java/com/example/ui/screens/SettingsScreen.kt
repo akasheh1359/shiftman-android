@@ -429,7 +429,7 @@ fun SettingsScreen(
                 SettingsGridCard(
                     title = "درباره شیفت‌نگار",
                     subtitle = "شناسه، سازنده و قابلیت‌ها",
-                    badgeText = "نسخه ۱.۰.۰",
+                    badgeText = "نسخه ۱.۰.۱",
                     icon = Icons.Default.Info,
                     gradientColors = listOf(Color(0xFFEC4899), Color(0xFFBE185D)),
                     onClick = { showAboutFeaturesDialog = true },
@@ -2051,7 +2051,7 @@ private fun AboutFeaturesDialog(onDismiss: () -> Unit) {
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text(
-                                        text = "نسخه ۱.۰.۰",
+                                        text = "نسخه ۱.۰.۱",
                                         color = MaterialTheme.colorScheme.primary,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
