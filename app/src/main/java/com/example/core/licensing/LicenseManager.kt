@@ -181,11 +181,59 @@ object LicenseManager {
     }
 
     /**
+     * Parses ISO-8601 date string (e.g. "2026-09-30T09:36:13.643+00:00")
+     * or millisecond timestamp to Epoch milliseconds.
+     */
+    private fun parseIsoOrMillis(raw: Any?, fallbackMillis: Long): Long {
+        if (raw == null) return fallbackMillis
+        if (raw is Number) return raw.toLong()
+        val str = raw.toString().trim()
+        if (str.isEmpty()) return fallbackMillis
+
+        str.toLongOrNull()?.let { return it }
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            try {
+                return java.time.OffsetDateTime.parse(str).toInstant().toEpochMilli()
+            } catch (e: Throwable) {
+                try {
+                    return java.time.Instant.parse(str).toEpochMilli()
+                } catch (t: Throwable) {
+                    // fallback to SimpleDateFormat below
+                }
+            }
+        }
+
+        val patterns = arrayOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss"
+        )
+        for (pattern in patterns) {
+            try {
+                val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.US)
+                sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                val date = sdf.parse(str)
+                if (date != null) return date.time
+            } catch (ignored: Throwable) {}
+        }
+
+        return fallbackMillis
+    }
+
+    /**
      * Background Server Time Sync (Offline-Safe).
      * Synchronizes trial status and official server timestamp with Supabase Edge Functions.
      * Connected to project: shiftneghar (vbusaborijfjpzmybhrv)
      */
     fun syncTrialWithServer(context: Context, onComplete: ((Boolean) -> Unit)? = null) {
+        if (isDebugBuild) {
+            onComplete?.invoke(true)
+            return
+        }
 
         executor.execute {
             try {
@@ -195,23 +243,31 @@ object LicenseManager {
                 // 1. Obtain or reuse Supabase Anonymous Auth JWT Token
                 var accessToken = prefs.getString("key_supabase_access_token", null)
                 if (accessToken.isNull_or_blank()) {
-                    accessToken = performAnonymousAuth()
+                    accessToken = performAnonymousAuth(context)
                     if (!accessToken.isNull_or_blank()) {
                         prefs.edit().putString("key_supabase_access_token", accessToken).apply()
                     }
                 }
 
-                // 2. Invoke register_trial Edge Function
+                // If performAnonymousAuth failed or did not return a valid JWT, do not proceed without authorization
+                if (accessToken.isNull_or_blank()) {
+                    Log.e("ShiftNeghar_License", "Anonymous auth failed; cannot register trial without valid JWT.")
+                    onComplete?.invoke(false)
+                    return@execute
+                }
+
+                // 2. Invoke register_trial Edge Function with Authorization & apikey
                 val url = URL(SupabaseBackendConfig.ENDPOINT_REGISTER_TRIAL)
                 val connection = url.openConnection() as HttpURLConnection
                 connection.connectTimeout = 5000
                 connection.readTimeout = 5000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
-                if (!accessToken.isNull_or_blank()) {
-                    connection.setRequestProperty("Authorization", "Bearer $accessToken")
+                val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+                if (apiKey.isNotEmpty()) {
+                    connection.setRequestProperty("apikey", apiKey)
                 }
+                connection.setRequestProperty("Authorization", "Bearer $accessToken")
 
                 val body = "{\"installation_id\":\"$installId\"}"
                 connection.doOutput = true
@@ -220,7 +276,6 @@ object LicenseManager {
                 }
 
                 val responseCode = connection.responseCode
-                val headerDate = connection.date
                 var success = false
 
                 if (responseCode in 200..299) {
@@ -228,44 +283,50 @@ object LicenseManager {
                     connection.disconnect()
 
                     val json = org.json.JSONObject(responseText)
-                    val purchaseStatus = json.optString("purchase_status", "TRIAL")
-                    val serverTimeMs = json.optLong("server_time", if (headerDate > 0) headerDate else System.currentTimeMillis())
-                    val trialStartedMs = json.optLong("trial_started_at", serverTimeMs)
-                    val trialExpiresMs = json.optLong("trial_expires_at", serverTimeMs + TRIAL_DURATION_MS)
+                    val isSuccess = json.optBoolean("success", true)
+                    val status = json.optString("status", json.optString("purchase_status", "TRIAL"))
 
-                    prefs.edit()
-                        .putLong(KEY_TRIAL_STARTED_AT, trialStartedMs)
-                        .putLong(KEY_TRIAL_EXPIRES_AT, trialExpiresMs)
-                        .putLong(KEY_LAST_SERVER_SYNC_TIME, serverTimeMs)
-                        .putLong(KEY_LAST_KNOWN_TIME, serverTimeMs)
-                        .putBoolean(KEY_IS_PENDING_SYNC, false)
-                        .apply()
-
-                    if (purchaseStatus == "PRO") {
-                        prefs.edit().putBoolean(KEY_IS_PRO_PURCHASED, true).apply()
+                    val rawStarted = when {
+                        json.has("trialStartedAt") -> json.get("trialStartedAt")
+                        json.has("trial_started_at") -> json.get("trial_started_at")
+                        else -> null
+                    }
+                    val rawExpires = when {
+                        json.has("trialExpiresAt") -> json.get("trialExpiresAt")
+                        json.has("trial_expires_at") -> json.get("trial_expires_at")
+                        else -> null
                     }
 
-                    success = true
+                    val now = System.currentTimeMillis()
+                    val trialStartedMs = parseIsoOrMillis(rawStarted, now)
+                    val trialExpiresMs = parseIsoOrMillis(rawExpires, trialStartedMs + TRIAL_DURATION_MS)
+                    val serverTimeMs = parseIsoOrMillis(json.opt("server_time"), trialStartedMs)
+
+                    if (isSuccess && trialStartedMs > 0L && trialExpiresMs > trialStartedMs) {
+                        prefs.edit()
+                            .putLong(KEY_TRIAL_STARTED_AT, trialStartedMs)
+                            .putLong(KEY_TRIAL_EXPIRES_AT, trialExpiresMs)
+                            .putLong(KEY_LAST_SERVER_SYNC_TIME, serverTimeMs)
+                            .putLong(KEY_LAST_KNOWN_TIME, serverTimeMs)
+                            .putBoolean(KEY_IS_PENDING_SYNC, false)
+                            .apply()
+
+                        if (status.equals("PRO", ignoreCase = true)) {
+                            prefs.edit().putBoolean(KEY_IS_PRO_PURCHASED, true).apply()
+                        }
+
+                        success = true
+                    } else {
+                        Log.w("ShiftNeghar_License", "register_trial returned success=false or invalid dates: $responseText")
+                    }
                 } else {
                     connection.disconnect()
-                    // If network available but function unreachable, fallback to server header date
-                    if (headerDate > 0) {
-                        val isPending = prefs.getBoolean(KEY_IS_PENDING_SYNC, true)
-                        if (isPending) {
-                            prefs.edit()
-                                .putLong(KEY_TRIAL_STARTED_AT, headerDate)
-                                .putLong(KEY_TRIAL_EXPIRES_AT, headerDate + TRIAL_DURATION_MS)
-                                .putLong(KEY_LAST_SERVER_SYNC_TIME, headerDate)
-                                .putLong(KEY_LAST_KNOWN_TIME, headerDate)
-                                .putBoolean(KEY_IS_PENDING_SYNC, false)
-                                .apply()
-                        }
-                    }
+                    Log.e("ShiftNeghar_License", "register_trial HTTP error: $responseCode")
                 }
 
                 onComplete?.invoke(success)
             } catch (e: Exception) {
-                // Network error / Offline mode: Graceful fallback without crash
+                Log.e("ShiftNeghar_License", "Network/sync error in syncTrialWithServer", e)
                 onComplete?.invoke(false)
             }
         }
@@ -285,7 +346,7 @@ object LicenseManager {
                 val prefs = getPrefs(context)
                 var accessToken = prefs.getString("key_supabase_access_token", null)
                 if (accessToken.isNull_or_blank()) {
-                    accessToken = performAnonymousAuth()
+                    accessToken = performAnonymousAuth(context)
                     if (!accessToken.isNull_or_blank()) {
                         prefs.edit().putString("key_supabase_access_token", accessToken).apply()
                     }
@@ -297,7 +358,10 @@ object LicenseManager {
                 connection.readTimeout = 5000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+                val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+                if (apiKey.isNotEmpty()) {
+                    connection.setRequestProperty("apikey", apiKey)
+                }
                 if (!accessToken.isNull_or_blank()) {
                     connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 }
@@ -366,7 +430,7 @@ object LicenseManager {
                 var accessToken = prefs.getString("key_supabase_access_token", null)
                 if (accessToken.isNull_or_blank()) {
                     Log.d("ShiftNeghar_Verify", "No cached accessToken found. Performing anon signup...")
-                    accessToken = performAnonymousAuth()
+                    accessToken = performAnonymousAuth(appContext)
                     if (!accessToken.isNull_or_blank()) {
                         prefs.edit().putString("key_supabase_access_token", accessToken).apply()
                     }
@@ -379,7 +443,10 @@ object LicenseManager {
                 connection.readTimeout = 8000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+                val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+                if (apiKey.isNotEmpty()) {
+                    connection.setRequestProperty("apikey", apiKey)
+                }
                 if (!accessToken.isNull_or_blank()) {
                     connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 }
@@ -443,15 +510,18 @@ object LicenseManager {
     /**
      * Performs Anonymous Auth signup with Supabase backend.
      */
-    private fun performAnonymousAuth(): String? {
+    private fun performAnonymousAuth(context: Context? = null): String? {
         return try {
             val url = URL(SupabaseBackendConfig.ENDPOINT_ANON_SIGNUP)
             val connection = url.openConnection() as HttpURLConnection
-            connection.connectTimeout = 4000
-            connection.readTimeout = 4000
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+            val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+            if (apiKey.isNotEmpty()) {
+                connection.setRequestProperty("apikey", apiKey)
+            }
             connection.doOutput = true
 
             val body = "{\"gotrue_meta_security\":{}}"
@@ -459,16 +529,27 @@ object LicenseManager {
                 os.write(body.toByteArray(Charsets.UTF_8))
             }
 
-            if (connection.responseCode in 200..299) {
+            val responseCode = connection.responseCode
+            if (responseCode in 200..299) {
                 val responseText = connection.inputStream.bufferedReader().use { it.readText() }
                 connection.disconnect()
                 val json = org.json.JSONObject(responseText)
-                if (json.has("access_token")) json.getString("access_token") else null
+                val token = json.optString("access_token", null)
+                if (!token.isNull_or_blank()) {
+                    if (context != null) {
+                        getPrefs(context).edit().putString("key_supabase_access_token", token).apply()
+                    }
+                    token
+                } else {
+                    null
+                }
             } else {
                 connection.disconnect()
+                Log.e("ShiftNeghar_License", "performAnonymousAuth failed: HTTP $responseCode")
                 null
             }
         } catch (e: Exception) {
+            Log.e("ShiftNeghar_License", "performAnonymousAuth exception", e)
             null
         }
     }
