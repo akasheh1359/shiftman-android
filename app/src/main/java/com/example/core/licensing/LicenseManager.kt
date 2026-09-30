@@ -212,6 +212,7 @@ object LicenseManager {
                 connection.readTimeout = 5000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
                 if (!accessToken.isNull_or_blank()) {
                     connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 }
@@ -300,6 +301,7 @@ object LicenseManager {
                 connection.readTimeout = 5000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
                 if (!accessToken.isNull_or_blank()) {
                     connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 }
@@ -381,6 +383,7 @@ object LicenseManager {
                 connection.readTimeout = 8000
                 connection.requestMethod = "POST"
                 connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
                 if (!accessToken.isNull_or_blank()) {
                     connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 }
@@ -452,6 +455,7 @@ object LicenseManager {
             connection.readTimeout = 4000
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
             connection.doOutput = true
 
             val body = "{\"gotrue_meta_security\":{}}"
