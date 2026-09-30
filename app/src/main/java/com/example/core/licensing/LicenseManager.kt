@@ -186,10 +186,6 @@ object LicenseManager {
      * Connected to project: shiftneghar (vbusaborijfjpzmybhrv)
      */
     fun syncTrialWithServer(context: Context, onComplete: ((Boolean) -> Unit)? = null) {
-        if (isDebugBuild) {
-            onComplete?.invoke(true)
-            return
-        }
 
         executor.execute {
             try {
