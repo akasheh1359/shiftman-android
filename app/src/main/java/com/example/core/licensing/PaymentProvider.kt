@@ -57,7 +57,7 @@ class DisabledPaymentProvider(
     override val storeType: StoreType,
     override val storeDisplayName: String
 ) : PaymentProvider {
-    override val skuFullVersion: String = "shiftman_full_version"
+    override val skuFullVersion: String = "shiftneghar_full_version"
     override val priceToman: Int = 199000
 
     override fun isStoreInstalled(context: Context): Boolean = false

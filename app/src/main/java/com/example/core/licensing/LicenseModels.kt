@@ -60,11 +60,11 @@ data class PaymentResult(
 
 object BazaarKeys {
     const val PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCQ4V61qTjL1A/67R3Ym05u68h01vjX0vB19I+M+c52I6a2g02d33/43b7e774a3f1c"
-    const val PRODUCT_ID = "shiftman_full_version"
+    const val PRODUCT_ID = "shiftneghar_full_version"
 }
 
 object MyketKeys {
     const val PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhh0LYGZACtEuJZO8BQ4a/sd5vphNX43wSzg+/o8JdFWq+HWWUFUeFy+LiWxh/lv+Ru3V+oo4yFC2TSIhGH9KSyoDvbH+5tR0mOapPx6d7NAJQX3IpVLOFihF8ta6QcJe9LLvNZ8RWPPt/9XNZ3OC104MjtZXk9NcZ/OLCcTxDfQIDAQAB"
-    const val PRODUCT_ID = "shiftman_full_version"
+    const val PRODUCT_ID = "shiftneghar_full_version"
 }
 

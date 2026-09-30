@@ -40,7 +40,7 @@ object AppBillingManager {
     /**
      * Product ID (SKU) for Full Version.
      */
-    const val SKU_FULL_VERSION = "shiftman_full_version"
+    const val SKU_FULL_VERSION = "shiftneghar_full_version"
 
     /**
      * Product price constant in Toman (۱۹۹٬۰۰۰ تومان).
