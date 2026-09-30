@@ -88,39 +88,24 @@ class MyketPaymentProvider : PaymentProvider {
                             if (result != null && result.isSuccess && purchase != null) {
                                 val token = purchase.token ?: ""
                                 Log.d(TAG, "Myket purchase succeeded: orderId=${purchase.orderId}, token=$token")
-                                LicenseManager.verifyPurchaseWithServer(
-                                    context = context.applicationContext,
+                                LicenseManager.setProPurchased(
+                                    context = context.applicationContext ?: context,
                                     store = storeType,
-                                    purchaseToken = token,
-                                    productId = skuFullVersion,
-                                    originalJson = purchase.originalJson ?: "",
-                                    signature = purchase.signature ?: ""
-                                ) { isVerified, verifyMsg ->
-                                    val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
-                                    mainHandler.post {
-                                        try {
-                                            if (isVerified) {
-                                                onResult(
-                                                    PaymentResult(
-                                                        status = PaymentResultStatus.SUCCESS,
-                                                        store = storeType,
-                                                        purchaseToken = token,
-                                                        message = "خرید نسخه کامل از مایکت با موفقیت انجام شد."
-                                                    )
-                                                )
-                                            } else {
-                                                onResult(
-                                                    PaymentResult(
-                                                        status = PaymentResultStatus.ERROR,
-                                                        store = storeType,
-                                                        purchaseToken = token,
-                                                        message = verifyMsg ?: "تأیید خرید با سرور ناموفق بود."
-                                                    )
-                                                )
-                                            }
-                                        } catch (t: Throwable) {
-                                            Log.e(TAG, "Error executing purchase verify onResult", t)
-                                        }
+                                    token = token
+                                )
+                                val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                                mainHandler.post {
+                                    try {
+                                        onResult(
+                                            PaymentResult(
+                                                status = PaymentResultStatus.SUCCESS,
+                                                store = storeType,
+                                                purchaseToken = token,
+                                                message = "خرید نسخه کامل از مایکت با موفقیت انجام شد."
+                                            )
+                                        )
+                                    } catch (t: Throwable) {
+                                        Log.e(TAG, "Error executing purchase onResult", t)
                                     }
                                 }
                             } else {
@@ -189,15 +174,14 @@ class MyketPaymentProvider : PaymentProvider {
                                 val token = purchase?.token ?: ""
                                 val orderId = purchase?.orderId
                                 Log.d(TAG, "Found existing Myket purchase: token=$token, orderId=$orderId")
-                                LicenseManager.verifyPurchaseWithServer(
-                                    context = context,
+                                LicenseManager.setProPurchased(
+                                    context = context.applicationContext ?: context,
                                     store = storeType,
-                                    purchaseToken = token,
-                                    productId = skuFullVersion,
-                                    originalJson = purchase?.originalJson ?: "",
-                                    signature = purchase?.signature ?: ""
-                                ) { isVerified, verifyMsg ->
-                                    if (isVerified) {
+                                    token = token
+                                )
+                                val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                                mainHandler.post {
+                                    try {
                                         onResult(
                                             PaymentResult(
                                                 status = PaymentResultStatus.SUCCESS,
@@ -206,15 +190,8 @@ class MyketPaymentProvider : PaymentProvider {
                                                 message = "خرید قبلی شما از مایکت بازیابی و فعال گردید."
                                             )
                                         )
-                                    } else {
-                                        onResult(
-                                            PaymentResult(
-                                                status = PaymentResultStatus.ERROR,
-                                                store = storeType,
-                                                purchaseToken = token,
-                                                message = verifyMsg ?: "تأیید بازیابی خرید مایکت ناموفق بود."
-                                            )
-                                        )
+                                    } catch (t: Throwable) {
+                                        Log.e(TAG, "Error executing restore onResult", t)
                                     }
                                 }
                             } else {

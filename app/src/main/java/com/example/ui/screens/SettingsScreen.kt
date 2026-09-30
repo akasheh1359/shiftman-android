@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.BuildConfig
 import com.example.core.licensing.LicenseManager
 import com.example.ui.components.TrialBannerCard
 import com.example.ui.components.PurchaseDialog
@@ -429,7 +430,7 @@ fun SettingsScreen(
                 SettingsGridCard(
                     title = "درباره شیفت‌نگار",
                     subtitle = "شناسه، سازنده و قابلیت‌ها",
-                    badgeText = "نسخه ۱.۰.۱",
+                    badgeText = "نسخه ${BuildConfig.VERSION_NAME.toPersianDigits()}",
                     icon = Icons.Default.Info,
                     gradientColors = listOf(Color(0xFFEC4899), Color(0xFFBE185D)),
                     onClick = { showAboutFeaturesDialog = true },
@@ -1826,6 +1827,11 @@ fun SettingsScreen(
 
                 Button(
                     onClick = {
+                        if (!LicenseManager.isFeatureUnlocked(context)) {
+                            showBackupDialog = false
+                            showPurchaseDialog = true
+                            return@Button
+                        }
                         showBackupDialog = false
                         showBackupConfirmDialog = true
                     },
@@ -1839,6 +1845,11 @@ fun SettingsScreen(
 
                 OutlinedButton(
                     onClick = {
+                        if (!LicenseManager.isFeatureUnlocked(context)) {
+                            showBackupDialog = false
+                            showPurchaseDialog = true
+                            return@OutlinedButton
+                        }
                         showBackupDialog = false
                         showRestoreOptionsDialog = true
                     },
@@ -2051,7 +2062,7 @@ private fun AboutFeaturesDialog(onDismiss: () -> Unit) {
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text(
-                                        text = "نسخه ۱.۰.۱",
+                                        text = "نسخه ${BuildConfig.VERSION_NAME.toPersianDigits()}",
                                         color = MaterialTheme.colorScheme.primary,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,

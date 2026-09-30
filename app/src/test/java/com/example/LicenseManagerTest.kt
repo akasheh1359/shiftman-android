@@ -38,33 +38,13 @@ class LicenseManagerTest {
     }
 
     @Test
-    fun testInitialRun_startsInTrialPendingSyncWithoutDeviceClockAnchor() {
+    fun testInitialRun_startsInFreeState() {
         val info = LicenseManager.getLicenseInfo(context)
         assertNotNull(info)
         assertEquals("Installation ID must be present", LicenseManager.getInstallationId(context), info.installationId)
-        assertEquals("Initial offline run must be TRIAL_PENDING_SYNC", LicenseState.TRIAL_PENDING_SYNC, info.state)
-        assertEquals("Days remaining in pending sync should be 30", 30, info.daysRemaining)
-        assertEquals("Trial start timestamp must remain 0L until server time is received", 0L, info.trialStartedAt)
-        assertTrue("App features must remain unlocked during TRIAL_PENDING_SYNC", info.isUnlocked)
-    }
-
-    @Test
-    fun testServerSync_anchorsTrialWithServerTime() {
-        val prefs = context.getSharedPreferences("shift_negar_licensing_prefs", Context.MODE_PRIVATE)
-        val mockServerTime = System.currentTimeMillis()
-        val mockExpiresAt = mockServerTime + LicenseManager.TRIAL_DURATION_MS
-
-        prefs.edit()
-            .putLong("key_trial_started_at", mockServerTime)
-            .putLong("key_trial_expires_at", mockExpiresAt)
-            .putLong("key_last_known_time", mockServerTime)
-            .putBoolean("key_is_pending_sync", false)
-            .commit()
-
-        val info = LicenseManager.getLicenseInfo(context)
-        assertEquals("License state must transition to TRIAL after server sync", LicenseState.TRIAL, info.state)
-        assertEquals("Trial start timestamp must match server time", mockServerTime, info.trialStartedAt)
-        assertTrue("Days remaining should be 30", info.daysRemaining in 29..30)
+        assertEquals("Default unpurchased state must be FREE", LicenseState.FREE, info.state)
+        assertFalse("Unpurchased state should not be PRO", LicenseManager.isProPurchased(context))
+        assertTrue("Standard app features must remain unlocked forever in FREE mode", info.isUnlocked)
     }
 
     @Test
@@ -83,28 +63,10 @@ class LicenseManagerTest {
         LicenseManager.setProPurchased(context, StoreType.CAFE_BAZAAR, "verified_test_token_123")
         val info = LicenseManager.getLicenseInfo(context)
         assertEquals("License state should be PRO after purchase", LicenseState.PRO, info.state)
+        assertTrue("isProPurchased should return true", LicenseManager.isProPurchased(context))
+        assertTrue("isProUnlocked should return true", info.isProUnlocked)
         assertEquals(StoreType.CAFE_BAZAAR, info.purchaseStore)
         assertEquals("verified_test_token_123", info.purchaseToken)
     }
-
-    @Test
-    fun testClockTamperCheck_preventsExtendingTrialByWindingClockBack() {
-        val prefs = context.getSharedPreferences("shift_negar_licensing_prefs", Context.MODE_PRIVATE)
-        val mockServerTime = System.currentTimeMillis()
-        val mockExpiresAt = mockServerTime + LicenseManager.TRIAL_DURATION_MS
-
-        prefs.edit()
-            .putLong("key_trial_started_at", mockServerTime)
-            .putLong("key_trial_expires_at", mockExpiresAt)
-            .commit()
-
-        // Simulate setting last known time forward by 15 days
-        val futureTime = mockServerTime + (15L * 24L * 60L * 60L * 1000L)
-        prefs.edit().putLong("key_last_known_time", futureTime).commit()
-
-        // Read license info again (now current time < last known time)
-        val infoAfterWindBack = LicenseManager.getLicenseInfo(context)
-        assertTrue("Clock tamper should be detected", infoAfterWindBack.isClockSuspicious)
-        assertTrue("Days remaining should use maximum observed time", infoAfterWindBack.daysRemaining <= 16)
-    }
 }
+

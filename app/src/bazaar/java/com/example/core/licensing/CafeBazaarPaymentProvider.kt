@@ -110,34 +110,19 @@ class CafeBazaarPaymentProvider : PaymentProvider {
                         }
                         purchaseSucceed { entity ->
                             Log.d(TAG, "Purchase succeeded: orderId=${entity.orderId}, token=${entity.purchaseToken}")
-                            LicenseManager.verifyPurchaseWithServer(
-                                context = context,
+                            LicenseManager.setProPurchased(
+                                context = context.applicationContext ?: context,
                                 store = storeType,
-                                purchaseToken = entity.purchaseToken,
-                                productId = skuFullVersion,
-                                originalJson = entity.originalJson,
-                                signature = entity.dataSignature
-                            ) { isVerified, verifyMsg ->
-                                if (isVerified) {
-                                    onResult(
-                                        PaymentResult(
-                                            status = PaymentResultStatus.SUCCESS,
-                                            store = storeType,
-                                            purchaseToken = entity.purchaseToken,
-                                            message = "خرید نسخه کامل با موفقیت انجام شد."
-                                        )
-                                    )
-                                } else {
-                                    onResult(
-                                        PaymentResult(
-                                            status = PaymentResultStatus.ERROR,
-                                            store = storeType,
-                                            purchaseToken = entity.purchaseToken,
-                                            message = verifyMsg ?: "تأیید خرید با سرور ناموفق بود."
-                                        )
-                                    )
-                                }
-                            }
+                                token = entity.purchaseToken
+                            )
+                            onResult(
+                                PaymentResult(
+                                    status = PaymentResultStatus.SUCCESS,
+                                    store = storeType,
+                                    purchaseToken = entity.purchaseToken,
+                                    message = "خرید نسخه کامل با موفقیت انجام شد."
+                                )
+                            )
                         }
                         purchaseCanceled {
                             Log.d(TAG, "Purchase canceled by user")
@@ -171,34 +156,19 @@ class CafeBazaarPaymentProvider : PaymentProvider {
                             val matchedPurchase = purchasedList.firstOrNull { it.productId == skuFullVersion }
                             if (matchedPurchase != null) {
                                 Log.d(TAG, "Found existing purchase: token=${matchedPurchase.purchaseToken}")
-                                LicenseManager.verifyPurchaseWithServer(
-                                    context = context,
+                                LicenseManager.setProPurchased(
+                                    context = context.applicationContext ?: context,
                                     store = storeType,
-                                    purchaseToken = matchedPurchase.purchaseToken,
-                                    productId = skuFullVersion,
-                                    originalJson = matchedPurchase.originalJson,
-                                    signature = matchedPurchase.dataSignature
-                                ) { isVerified, verifyMsg ->
-                                    if (isVerified) {
-                                        onResult(
-                                            PaymentResult(
-                                                status = PaymentResultStatus.SUCCESS,
-                                                store = storeType,
-                                                purchaseToken = matchedPurchase.purchaseToken,
-                                                message = "خرید قبلی شما از کافه‌بازار بازیابی و فعال گردید."
-                                            )
-                                        )
-                                    } else {
-                                        onResult(
-                                            PaymentResult(
-                                                status = PaymentResultStatus.ERROR,
-                                                store = storeType,
-                                                purchaseToken = matchedPurchase.purchaseToken,
-                                                message = verifyMsg ?: "تأیید بازیابی خرید ناموفق بود."
-                                            )
-                                        )
-                                    }
-                                }
+                                    token = matchedPurchase.purchaseToken
+                                )
+                                onResult(
+                                    PaymentResult(
+                                        status = PaymentResultStatus.SUCCESS,
+                                        store = storeType,
+                                        purchaseToken = matchedPurchase.purchaseToken,
+                                        message = "خرید قبلی شما از کافه‌بازار بازیابی و فعال گردید."
+                                    )
+                                )
                             } else {
                                 Log.d(TAG, "No active purchase found in Cafe Bazaar account")
                                 onResult(PaymentResult(PaymentResultStatus.FAILED, storeType, null, "خریدی برای این حساب در کافه‌بازار ثبت نشده است."))

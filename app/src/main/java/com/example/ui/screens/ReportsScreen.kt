@@ -230,6 +230,7 @@ fun ReportsScreen(
     // Shift report dialog states (Tab 1)
     var showShiftReportDialog by remember { mutableStateOf(false) }
     var reportToEdit by remember { mutableStateOf<ShiftReportEntity?>(null) }
+    var showPurchaseDialog by remember { mutableStateOf(false) }
 
     // Primary calculation state for the selected range (Safe & Robust)
     var calculationError by remember { mutableStateOf<String?>(null) }
@@ -452,6 +453,15 @@ fun ReportsScreen(
         )
     }
 
+    if (showPurchaseDialog) {
+        PurchaseDialog(
+            onDismissRequest = { showPurchaseDialog = false },
+            onPurchaseSuccess = {
+                Toast.makeText(context, "ارتقا با موفقیت انجام شد. دسترسی به نسخه کامل فعال گردید.", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -638,6 +648,10 @@ fun ReportsScreen(
                     ReportOutputCard(
                         isExporting = isExporting,
                         onExportPdf = {
+                            if (!LicenseManager.isFeatureUnlocked(context)) {
+                                showPurchaseDialog = true
+                                return@ReportOutputCard
+                            }
                             scope.launch {
                                 try {
                                     isExporting = true
@@ -665,6 +679,10 @@ fun ReportsScreen(
                             }
                         },
                         onExportExcel = {
+                            if (!LicenseManager.isFeatureUnlocked(context)) {
+                                showPurchaseDialog = true
+                                return@ReportOutputCard
+                            }
                             scope.launch {
                                 try {
                                     isExporting = true
@@ -2595,6 +2613,10 @@ private fun ShiftLogbookTabContent(
                     if (shiftReportsList.isNotEmpty()) {
                         OutlinedButton(
                             onClick = {
+                                if (!LicenseManager.isFeatureUnlocked(context)) {
+                                    showPurchaseDialog = true
+                                    return@OutlinedButton
+                                }
                                 if (isExportingAll) return@OutlinedButton
                                 isExportingAll = true
                                 scope.launch {
@@ -2910,6 +2932,10 @@ private fun ShiftLogbookTabContent(
                                     val isSingleExporting = exportingSingleId == report.id
                                     TextButton(
                                         onClick = {
+                                            if (!LicenseManager.isFeatureUnlocked(context)) {
+                                                showPurchaseDialog = true
+                                                return@TextButton
+                                            }
                                             if (isSingleExporting) return@TextButton
                                             exportingSingleId = report.id
                                             scope.launch {

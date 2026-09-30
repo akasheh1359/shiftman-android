@@ -4,11 +4,10 @@ import android.content.Intent
 
 /**
  * License states for Shift Negar (شیفت‌نگار).
+ * Simple binary model: FREE (all standard features permanently free) or PRO (full advanced features unlocked).
  */
 enum class LicenseState {
-    TRIAL,
-    TRIAL_PENDING_SYNC,
-    EXPIRED,
+    FREE,
     PRO
 }
 
@@ -26,17 +25,16 @@ enum class StoreType(val displayName: String, val packageName: String) {
  */
 data class LicenseInfo(
     val state: LicenseState,
-    val daysRemaining: Int,
-    val trialStartedAt: Long,
-    val trialExpiresAt: Long,
+    val isPro: Boolean = state == LicenseState.PRO,
     val purchaseStore: StoreType? = null,
     val purchaseToken: String? = null,
-    val installationId: String,
-    val isClockSuspicious: Boolean = false,
-    val isPendingSync: Boolean = false
+    val installationId: String
 ) {
     val isUnlocked: Boolean
-        get() = state == LicenseState.PRO || state == LicenseState.TRIAL || state == LicenseState.TRIAL_PENDING_SYNC
+        get() = true
+
+    val isProUnlocked: Boolean
+        get() = state == LicenseState.PRO
 }
 
 /**
@@ -67,4 +65,5 @@ object MyketKeys {
     const val PUBLIC_KEY = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDhh0LYGZACtEuJZO8BQ4a/sd5vphNX43wSzg+/o8JdFWq+HWWUFUeFy+LiWxh/lv+Ru3V+oo4yFC2TSIhGH9KSyoDvbH+5tR0mOapPx6d7NAJQX3IpVLOFihF8ta6QcJe9LLvNZ8RWPPt/9XNZ3OC104MjtZXk9NcZ/OLCcTxDfQIDAQAB"
     const val PRODUCT_ID = "shiftneghar_full_version"
 }
+
 

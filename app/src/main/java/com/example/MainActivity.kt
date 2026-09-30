@@ -101,9 +101,6 @@ class MainActivity : FragmentActivity() {
 @Composable
 fun ShiftManApp(viewModel: MainViewModel) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        LicenseManager.syncTrialWithServer(context)
-    }
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()

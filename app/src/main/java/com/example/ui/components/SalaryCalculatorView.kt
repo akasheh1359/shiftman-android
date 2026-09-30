@@ -91,6 +91,7 @@ import com.example.ui.theme.isAppInDarkTheme
 import com.example.core.calendar.JalaliDate
 import com.example.core.calendar.toPersianDigits
 import com.example.core.export.SalaryPdfExportHelper
+import com.example.core.licensing.LicenseManager
 import kotlinx.coroutines.launch
 import com.example.core.salary.CustomAllowance
 import com.example.core.salary.KardexExtractionResult
@@ -161,6 +162,7 @@ fun SalaryCalculatorCardView(
     var showDetailsDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showAddCustomAllowanceDialog by remember { mutableStateOf(false) }
+    var showPurchaseDialog by remember { mutableStateOf(false) }
     var isExpandedAllowances by remember { mutableStateOf(true) }
     var isExpandedPerformance by remember { mutableStateOf(true) }
     var isExpandedDeductions by remember { mutableStateOf(true) }
@@ -249,6 +251,15 @@ fun SalaryCalculatorCardView(
         derivedStateOf {
             SalaryCalculator.calculate(currentInput)
         }
+    }
+
+    if (showPurchaseDialog) {
+        PurchaseDialog(
+            onDismissRequest = { showPurchaseDialog = false },
+            onPurchaseSuccess = {
+                Toast.makeText(context, "ارتقا با موفقیت انجام شد. دسترسی به نسخه کامل فعال گردید.", Toast.LENGTH_SHORT).show()
+            }
+        )
     }
 
     Card(
@@ -917,6 +928,10 @@ fun SalaryCalculatorCardView(
                     // PDF Export Button
                     Button(
                         onClick = {
+                            if (!LicenseManager.isFeatureUnlocked(context)) {
+                                showPurchaseDialog = true
+                                return@Button
+                            }
                             coroutineScope.launch {
                                 try {
                                     SalaryPdfExportHelper.generateAndShareSalaryPdf(

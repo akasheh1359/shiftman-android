@@ -16,10 +16,10 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.shahab.shiftneghar.app"
+    applicationId = "com.aistudio.myshift.rnqtv"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
+    versionCode = 3
     versionName = "1.0.1"
     multiDexEnabled = true
     multiDexKeepProguard = file("maindex-rules.pro")
@@ -74,14 +74,12 @@ android {
       signingConfig = signingConfigs.getByName("release")
 
       buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "true")
-      buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${project.properties["SUPABASE_PUBLISHABLE_KEY"] ?: ""}\"")
       buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "false")
     }
     debug {
       signingConfig = signingConfigs.getByName("debug")
 
       buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "false")
-      buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${project.properties["SUPABASE_PUBLISHABLE_KEY"] ?: ""}\"")
       buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "true")
     }
   }
