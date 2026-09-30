@@ -81,6 +81,7 @@ android {
       signingConfig = signingConfigs.getByName("debug")
 
       buildConfigField("Boolean", "IS_COMMERCIAL_RELEASE", "false")
+      buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${project.properties["SUPABASE_PUBLISHABLE_KEY"] ?: ""}\"")
       buildConfigField("Boolean", "IS_DEVELOPER_DEBUG", "true")
     }
   }
