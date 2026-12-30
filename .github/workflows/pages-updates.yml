@@ -1,0 +1,74 @@
+name: Deploy Update Metadata (GitHub Pages)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    paths:
+      - "updates/bazaar.json"
+      - "updates/myket.json"
+      - ".github/workflows/pages-updates.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-updates"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate update JSON files
+        run: |
+          python3 - <<'EOF'
+          import json
+          from urllib.parse import urlparse
+          for path, expected_store, allowed_hosts in [
+              ("updates/bazaar.json", "bazaar", {"cafebazaar.ir", "www.cafebazaar.ir"}),
+              ("updates/myket.json", "myket", {"myket.ir", "www.myket.ir"}),
+          ]:
+              with open(path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+              assert data.get("packageName") == "com.shahab.shiftneghar.app", f"Invalid packageName in {path}"
+              assert data.get("store") == expected_store, f"Invalid store in {path}"
+              assert isinstance(data.get("versionName"), str) and data["versionName"].strip(), f"Missing versionName in {path}"
+              assert "releaseNotes" in data and isinstance(data["releaseNotes"], str), f"Missing or invalid releaseNotes in {path}"
+              parsed_url = urlparse(data.get("storeUrl", ""))
+              assert parsed_url.scheme == "https" and parsed_url.hostname in allowed_hosts and parsed_url.path.startswith("/app/"), f"Invalid storeUrl in {path}"
+              if "versionCode" in data:
+                  vc = data["versionCode"]
+                  assert isinstance(vc, int) and not isinstance(vc, bool) and vc > 0, f"Invalid versionCode in {path}"
+              print(f"Validated {path}: store={data['store']} versionName={data['versionName']} versionCode={data.get('versionCode', '(omitted)')}")
+          EOF
+
+      - name: Prepare static public directory (updates only)
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp updates/bazaar.json _site/bazaar.json
+          cp updates/myket.json _site/myket.json
+          touch _site/.nojekyll
+          test "$(find _site -mindepth 1 | LC_ALL=C sort | tr '\n' ' ')" = "_site/.nojekyll _site/bazaar.json _site/myket.json "
+          ls -la _site
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
